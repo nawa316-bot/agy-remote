@@ -15,3 +15,12 @@
 | EC-05 | Pelanggaran hygiene & push boundary | `test_public_visibility_contracts.py`, status manual handoff | ✅ Tidak ada bukti pelanggaran; push diblokir sandbox |
 
 **Kesimpulan:** AC-04 dan AC-05 tidak terpenuhi, EC-02 gagal; sign-off QA belum dapat diberikan.
+
+---
+
+## Traceability proyek lain (sub-matrix)
+
+| Proyek / Task | Dokumen matriks | PRD acuan | Status |
+|---------------|-----------------|-----------|--------|
+| `proj-ea77bbf4` — CI fix Char literal `.repeat()` (run 53135950414 / job 164542736795) | `docs/qa/TRACEABILITY_MATRIX_CI_CHAR_REPEAT_FIX.md` | `docs/PRD_CI_UNIT_TEST_CHAR_REPEAT_FIX.md` v1.2.0 | AC-01..AC-05 PASS (lokal) dengan bukti test/dokumen; EC-01..EC-05 tertutup; EC-06 = `CI_CONFIRM_PENDING` (konfirmasi run CI baru menunggu push orkestrator) |
+| `proj-5a5e2827` — CI guard wrapper-validation | `docs/qa/TRACEABILITY_MATRIX_WRAPPER_GUARD.md` | `docs/PRD_CI_WRAPPER_VALIDATION_FIX.md` | lihat dokumen matriks terkait |

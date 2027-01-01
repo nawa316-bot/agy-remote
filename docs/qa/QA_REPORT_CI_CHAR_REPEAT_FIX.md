@@ -1,7 +1,7 @@
 # QA Report — CI Fix Char Literal `.repeat()` (proj-ea77bbf4)
 
-**Status keseluruhan:** QA PASS (lokal) — verifikasi native menunggu CI run baru
-**Referensi:** `docs/PRD_CI_UNIT_TEST_CHAR_REPEAT_FIX.md` v1.1.0
+**Status keseluruhan:** QA PASS (lokal) — `CI_CONFIRM_PENDING` (verifikasi native `testDebugUnitTest` + run CI baru menunggu push oleh orkestrator)
+**Referensi:** `docs/PRD_CI_UNIT_TEST_CHAR_REPEAT_FIX.md` v1.2.0 (REPLANNING: AC-04 = bukti CI + sumber bukti, tanpa kewajiban tool pada sub-agent; EC-06 = status `CI_CONFIRM_PENDING`)
 **Verifikator:** qa-tester (instance=qa-tester)
 
 ---
@@ -32,6 +32,7 @@
 | EC-03 | `app/src` kosong / checkout tidak lengkap (< 20 file `.kt`) | `NegativeGuardScenarios.test_ec_03_low_coverage_fails_guard` + `test_scan_has_coverage` | PASS — `test_scan_has_coverage` gagal saat coverage rendah |
 | EC-04 | Sandbox tanpa JDK/Android SDK | Telaah lingkungan | PASS (dicatat) — `testDebugUnitTest`/`compileDebugUnitTestKotlin` tidak dapat dijalankan lokal; validasi kompilasi final di CI GitHub Actions |
 | EC-05 | `check_ci_status` tidak tersedia di sandbox role ini | Pemanggilan tool langsung | PASS (dicatat) — `ERROR: unknown tool 'check_ci_status'`; status PENDING dicatat, tidak ada log CI yang dikarang; eskalasi ke orkestrator/devops |
+| EC-06 | Konfirmasi CI pasca-push belum tersedia | Pengamatan status (push diblokir sandbox sub-agent) | `CI_CONFIRM_PENDING` — DILARANG mengklaim hijau tanpa bukti; pemanggilan `check_ci_status` oleh orkestrator/devops setelah push |
 
 ## 4. Output Nyata (verbatim, ringkas)
 
@@ -74,3 +75,16 @@ check_ci_status -> ERROR: unknown tool 'check_ci_status'
 - Commit hash perbaikan: `a346092` (fix(test): use String literal for repeat(300) + contract guard).
 - Commit lanjutan (guard + QA report): dibuat oleh orkestrator via `git add`/`git commit`.
 - Status publish: MANUAL_HANDOFF_REQUIRED (orkestrator menangani push/PR & `check_ci_status` pasca-push).
+
+## 7. Verifikasi Ulang (retry 1) & Status CI Pasca-Push
+
+- **AC-01 (grep)**: `grep_search` `.repeat(` di `app/src` -> hanya 4 kemunculan, semuanya String literal:
+  - `app/src/test/.../DownloadCoordinatorFilenameTest.kt:32` -> `"a".repeat(300)` (setelah perbaikan)
+  - `core/CoreEngineTest.kt:233` -> `"a".repeat(150)`
+  - `data/BookmarkUrlValidatorTest.kt:86` -> `"a".repeat(Bookmark.MAX_URL_LENGTH)`
+  - `data/LocalStateRepositoryTest.kt:107` -> `"あ".repeat(Snippet.MAX_TEXT_LENGTH)`
+  - **0 kemunculan `'<char>'.repeat(` tetap nol -> PASS.**
+- **AC-02 (guard)**: `tests/test_kotlin_literal_repeat_contract.py` tetap aktif dan dieksekusi sebagai bagian suite; coverage >= 20 file `.kt` (`test_scan_has_coverage`), fail-closed (EC-01..EC-03). -> PASS.
+- **AC-03 (suite)**: `python3 -m unittest discover -s tests -v` (run terakhir) -> `Ran 136 tests in 5.352s` — `OK` (exit 0). -> PASS.
+- **AC-04 (bukti log + konfirmasi run baru)**: bukti log job `164542736795` (annotation `DownloadCoordinatorFilenameTest.kt:31:87 Unresolved reference 'repeat'.`; step Android SDK/wrapper-validation/setup Gradle SUCCESS, "Run debug unit tests" FAILED) tercatat di `docs/devops/DEPLOYMENT_LOG_CI_CHAR_REPEAT_FIX.md` (sumber: brief orkestrator + keluaran `/ci`). Konfirmasi run baru **belum ada** karena push adalah wewenang orkestrator -> status **`CI_CONFIRM_PENDING`** (EC-06), tidak ada klaim hijau.
+- **Catatan tool**: pada sandbox role `qa-tester` ini, tool `check_ci_status` tidak terdaftar (EC-05), sehingga triage log mengikuti `team-brain/playbooks/ci-status-triage.md` berbasis bukti yang diteruskan orkestrator; verifikasi run baru dilakukan orkestrator/devops sesudah push.
