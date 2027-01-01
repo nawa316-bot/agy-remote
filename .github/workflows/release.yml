@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to (re)publish, e.g. v1.0.0"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,6 +17,9 @@ permissions:
 concurrency:
   group: release-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
 jobs:
   contracts:
@@ -21,9 +30,14 @@ jobs:
       application_id: ${{ steps.resolve.outputs.application_id }}
       version_name: ${{ steps.resolve.outputs.version_name }}
       version_code: ${{ steps.resolve.outputs.version_code }}
+      version_code_source: ${{ steps.resolve.outputs.version_code_source }}
+      release_sha: ${{ steps.release_sha.outputs.release_sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up Python 3
         uses: actions/setup-python@v5
@@ -33,9 +47,24 @@ jobs:
       - name: Run static contract tests
         run: python3 -m unittest discover -s tests -v
 
+      - name: Resolve release SHA from tag
+        id: release_sha
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${RELEASE_TAG}"
+          git fetch --force --tags origin
+          SHA="$(git rev-parse --verify "${TAG}^{commit}")"
+          if [ -z "${SHA}" ]; then
+            echo "::error::Unable to resolve commit for tag ${TAG}"
+            exit 1
+          fi
+          echo "release_sha=${SHA}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved ${TAG} -> ${SHA}"
       - name: Resolve release version and floor
         id: resolve
-        run: python3 .github/scripts/resolve_release.py --tag "${GITHUB_REF_NAME}"
+        # FLAG PARITY (ADR-006 Addendum A R-A6): identical flags in every job.
+        run: python3 .github/scripts/resolve_release.py --tag "${RELEASE_TAG}" --auto-allocate
 
   unit:
     name: JVM Unit Tests
@@ -44,6 +73,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -83,6 +115,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -119,6 +154,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -198,13 +236,23 @@ jobs:
           (cd "${RUNNER_TEMP}/release-candidate" && sha256sum "agy-remote-v${VERSION_NAME}.apk" > "agy-remote-v${VERSION_NAME}.apk.sha256")
           rm -f "${AGY_KEYSTORE_PATH}"
 
-      - name: Verify R8 mapping artifact exists (fail-closed)
+      - name: Archive R8 mapping as internal-only artifact (never published)
         run: |
           set -euo pipefail
-          test -f app/build/outputs/mapping/release/mapping.txt || { echo "ERROR: R8 mapping.txt missing"; exit 1; }
-          cp app/build/outputs/mapping/release/mapping.txt "${RUNNER_TEMP}/release-candidate/mapping.txt"
+          MAPPING_FILE="app/build/outputs/mapping/release/mapping.txt"
+          test -f "${MAPPING_FILE}" || { echo "ERROR: R8 mapping.txt missing"; exit 1; }
+          mkdir -p "${RUNNER_TEMP}/r8-mapping"
+          cp "${MAPPING_FILE}" "${RUNNER_TEMP}/r8-mapping/mapping.txt"
 
-      - name: Upload release candidate and internal R8 mapping artifact
+      - name: Upload internal R8 mapping artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agy-remote-r8-mapping
+          path: ${{ runner.temp }}/r8-mapping/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload release candidate artifact
         uses: actions/upload-artifact@v4
         with:
           name: agy-remote-release-candidate
@@ -223,6 +271,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up Python 3
         uses: actions/setup-python@v5
@@ -269,8 +320,10 @@ jobs:
           (cd candidate && sha256sum -c "agy-remote-v${EXPECTED_VERSION_NAME}.apk.sha256")
           APK_SHA256=$(awk '{print $1}' "${SHA_FILE}")
 
+          # FLAG PARITY (R-A6): same flags as the contracts job invocation.
           python3 .github/scripts/resolve_release.py \
             --tag "${TAG}" \
+            --auto-allocate \
             --verify-metadata "${META_FILE}"
 
           APKANALYZER=$(command -v apkanalyzer || echo "${ANDROID_HOME}/cmdline-tools/latest/bin/apkanalyzer")
@@ -315,6 +368,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout repository (full history for changelog)
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Download verified release candidate
         uses: actions/download-artifact@v4
         with:
@@ -333,17 +397,81 @@ jobs:
             exit 1
           fi
 
-      - name: Publish GitHub Release
+      - name: Verify release SHA matches tag (push-tag guard)
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.contracts.outputs.tag }}
+          RELEASE_SHA: ${{ needs.contracts.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          TAG="${RELEASE_TAG}"
+          EXPECTED="$(git rev-parse --verify "${TAG}^{commit}")"
+          if [ "${EXPECTED}" != "${RELEASE_SHA}" ]; then
+            echo "::error::RELEASE_SHA (${RELEASE_SHA}) does not match tag ${TAG} (${EXPECTED})"
+            exit 1
+          fi
+          echo "RELEASE_SHA ${RELEASE_SHA} matches tag ${TAG}."
+
+      - name: Verify tag exists on origin (fail-closed)
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.contracts.outputs.tag }}
+          RELEASE_SHA: ${{ needs.contracts.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          TAG="${RELEASE_TAG}"
+          if ! git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "refs/tags/${TAG}$"; then
+            echo "::error::Tag ${TAG} does not exist on origin; refusing to publish."
+            exit 1
+          fi
+          echo "Tag ${TAG} verified on origin."
+      - name: Generate release notes from Conventional Commits (fail-closed)
+        env:
+          TAG: ${{ needs.contracts.outputs.tag }}
+          VERSION_NAME: ${{ needs.contracts.outputs.version_name }}
+          VERSION_CODE: ${{ needs.contracts.outputs.version_code }}
+          VERSION_CODE_SOURCE: ${{ needs.contracts.outputs.version_code_source }}
+          APK_SHA256: ${{ needs.verify-metadata.outputs.apk_sha256 }}
+          RELEASE_SHA: ${{ needs.contracts.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          PREV_TAG=$(git tag --merged "${RELEASE_SHA}" --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "${TAG}" | head -n 1 || true)
+          if [ -n "${PREV_TAG}" ]; then
+            RANGE="${PREV_TAG}..${RELEASE_SHA}"
+          else
+            RANGE="${RELEASE_SHA}"
+          fi
+          echo "Changelog range: ${RANGE}"
+          git log --no-merges --pretty=format:'%s' "${RANGE}" > changelog.txt || true
+          if [ ! -s changelog.txt ]; then
+            git log --no-merges --pretty=format:'%s' -n 50 > changelog.txt
+          fi
+          python3 .github/scripts/generate_release_notes.py \
+            --tag "${TAG}" \
+            --version-name "${VERSION_NAME}" \
+            --version-code "${VERSION_CODE}" \
+            --version-code-source "${VERSION_CODE_SOURCE}" \
+            --apk-sha256 "${APK_SHA256}" \
+            --changelog-file changelog.txt \
+            --output release-notes.md
+
+      - name: Publish or update GitHub Release (idempotent)
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.contracts.outputs.tag }}
           VERSION_NAME: ${{ needs.contracts.outputs.version_name }}
-          VERSION_CODE: ${{ needs.contracts.outputs.version_code }}
-          APK_SHA256: ${{ needs.verify-metadata.outputs.apk_sha256 }}
         run: |
           set -euo pipefail
-          gh release create "${TAG}" \
-            "candidate/agy-remote-v${VERSION_NAME}.apk" \
-            "candidate/agy-remote-v${VERSION_NAME}.apk.sha256" \
-            --title "AGY Remote ${TAG}" \
-            --notes "Release ${TAG} (versionCode ${VERSION_CODE}, SHA-256: ${APK_SHA256}). Verified via ADR-006 gates and Physical-Device Gate #2."
+          APK="candidate/agy-remote-v${VERSION_NAME}.apk"
+          SHA_FILE="${APK}.sha256"
+          cp release-notes.md "candidate/release-notes.md"
+          if gh release view "${TAG}" --json tagName >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; updating notes and assets in place."
+            gh release edit "${TAG}" --title "AGY Remote ${TAG}" --notes-file release-notes.md
+            gh release upload "${TAG}" "${APK}" "${SHA_FILE}" "candidate/release-notes.md" --clobber
+          else
+            gh release create --verify-tag "${TAG}" "${APK}" "${SHA_FILE}" "candidate/release-notes.md" \
+              --title "AGY Remote ${TAG}" \
+              --notes-file release-notes.md
+          fi
+          gh release view "${TAG}" --json tagName,assets --jq '{tag:.tagName, assets:[.assets[].name]}'

@@ -1,30 +1,30 @@
-# Review Findings — CI Fix: Char literal `.repeat()` (proj-ea77bbf4) — R2
+# REVIEW FINDINGS — Release by Tag (proj-cbcfddd5)
 
-Reviewer: architect | Scope: `DownloadCoordinatorFilenameTest.kt`, guard `tests/test_kotlin_literal_repeat_contract.py`, DEPLOYMENT_LOG/QA report.
-Bukti kegagalan CI (dari brief): run 53135950414, job 164542736795, `compileDebugUnitTestKotlin` -> `DownloadCoordinatorFilenameTest.kt:31:87 Unresolved reference 'repeat'`.
+**Reviewer:** architect | **Sesi:** CODE_REVIEW R3 (retry=3) | **Scope:** `.github/workflows/release.yml`, `.github/scripts/resolve_release.py`, `.github/scripts/generate_release_notes.py`, `.github/release-versions.json`, `tests/`
+**Verdict:** `APPROVED FOR VERIFICATION HANDOFF` (persetujuan statis). **Gate #2 (`environment: production-release`) DITAHAN.**
 
-Verdict: **APPROVED FOR VERIFICATION HANDOFF** (persetujuan statis). **Persetujuan merge/rilis ditahan** sampai run CI baru hijau pada job "JVM Unit Tests".
-
-Catatan proses (sandbox architect): `run_command`/`python3`/`check_ci_status` tidak dipakai pada sesi ini (retry policy headless + role policy). Review berbasis `read_file`; tidak ada log CI yang dikarang. Commit/push = MANUAL_HANDOFF_REQUIRED (orkestrator).
+> Aturan: temuan lama hanya diulang bila ada bukti baru. Kolom *Status* memakai `RESOLVED` bila bukti baris terbaru sudah menutup temuan, `OPEN` bila masih berlaku.
 
 | Severity | File | Finding | Recommendation | Status |
-| --- | --- | --- | --- | --- |
-| Info | app/src/test/java/com/agy/remote/files/DownloadCoordinatorFilenameTest.kt | L32 (L31 = komentar penanda) kini `"a".repeat(300)` (String); akar masalah tertutup, asersi `<= MAX_FILENAME_LENGTH` dan `endsWith(".txt")` utuh, tidak ada perubahan di luar scope. | Tidak ada. | Closed (Verified, dibaca langsung R2) |
-| Info | app/src/test (CoreEngineTest:233, BookmarkUrlValidatorTest:86, LocalStateRepositoryTest:107) | Pemakaian `.repeat(` lain memakai String literal — valid. | Tidak ada. | Closed (Verified) |
-| Info | tests/test_kotlin_literal_repeat_contract.py | Stdlib-only, coverage >= 20 file, regex mencakup escape unicode, ada self-check + skenario negatif EC-01..EC-03 (per QA: 7 test OK). | Tidak ada. | Closed (bukti QA) |
-| Info | docs/qa/QA_REPORT_CI_CHAR_REPEAT_FIX.md | AC-01..AC-05 dan EC-01..EC-05 kini ditutup; lampiran output nyata `Ran 136 tests ... OK (exit 0)` tersedia. Temuan R1 "PENDING" terselesaikan. | Tidak ada. | Closed |
-| Minor | docs/qa/QA_REPORT_CI_CHAR_REPEAT_FIX.md, docs/devops/DEPLOYMENT_LOG_CI_CHAR_REPEAT_FIX.md | Dokumen merujuk "baris 31", padahal setelah penambahan komentar ekspresi `repeat` ada di baris 32 (error CI asli memang baris 31 sebelum patch). | Saat revisi berikutnya tulis "L31 (pra-patch) / L32 (pasca-patch)". Tidak memblokir. | Open (kosmetik) |
-| Minor | docs/devops/DEPLOYMENT_LOG.md | Belum merujuk `DEPLOYMENT_LOG_CI_CHAR_REPEAT_FIX.md`. | Tambah satu baris tautan. | Open |
-| Minor | docs/qa/QA_REPORT_CI_CHAR_REPEAT_FIX.md §5 | Perubahan guard + dokumen belum ter-commit pada saat laporan QA; commit hash lanjutan belum ada. | Orkestrator commit lokal (tanpa push), laporkan hash. | Open (MANUAL_HANDOFF_REQUIRED) |
-| Info | tests/ (file tree) | `tests/test_qa_contracts.py` yang ada pada tree review R1 tidak tampak di tree R2, sementara suite menjadi 136 test OK menurut QA. Architect tidak dapat memverifikasi via git (tidak menjalankan command). | QA/orkestrator konfirmasi via `git status`/`git log` bahwa penghapusan disengaja atau file hanya bergeser; jangan ada kontrak yang hilang diam-diam. | Open (perlu konfirmasi) |
-| Info | Kompilasi Kotlin (testDebugUnitTest) | Tidak dapat dijalankan lokal (tanpa JDK/Android SDK); `check_ci_status` tidak tersedia di toolset sub-agent (QA, DevOps). Validasi final hanya di GitHub Actions. | Orkestrator/human: `/ci` run baru setelah push; bila gagal, triage via `team-brain/playbooks/ci-status-triage.md` dengan bukti log baru. | Open (gated by CI) |
+|---|---|---|---|---|
+| High | `.github/workflows/release.yml` L28-L34 | (R1/R2 V-01) Job `contracts` pernah punya DUA blok `outputs:` (duplicate YAML key, pola `ep-e20f5fc7`) sehingga kontrak job tidak valid & `release_sha` tak terbaca | Satu blok `outputs:` berisi seluruh key | **RESOLVED** — kini satu blok 6 key: `tag`, `application_id`, `version_name`, `version_code`, `version_code_source`, `release_sha` |
+| High | `.github/workflows/release.yml` L363-L365 | (R2 V-02) `needs:` job `publish` menduplikasi `- contracts` | Hapus duplikasi, `needs: [contracts, verify-metadata]` | **RESOLVED** |
+| High | `.github/workflows/release.yml` L36-L40, L371-L375 | (R1 D-01) Checkout tidak dikunci ke tag; changelog/notes memakai SHA branch pemicu (`github.sha`), bukan commit tag | `ref: refs/tags/...` + `fetch-depth: 0` di setiap job yang butuh git history | **RESOLVED** — kedua job (`contracts`, `publish`) pakai `ref: refs/tags/${{ ... inputs.tag \|\| github.ref_name }}` dan `fetch-depth: 0` |
+| High | `.github/workflows/release.yml` L415-L427 | (R1 D-02) `gh release create` tanpa `--verify-tag` dapat membuat **tag liar** bila tag belum ada di origin | Guard fail-closed `git ls-remote --tags origin refs/tags/<tag>` sebelum publish | **RESOLVED** — guard eksplisit + `::error::` + `exit 1` |
+| Major | `.github/workflows/release.yml` L308, L353-L357 | **BARU:** Pinning identitas signer fail-open — `EXPECTED_CERT_SHA256: ${{ vars.AGY_RELEASE_CERT_SHA256 }}` dibungkus `if [ -n ... ]`; bila repo variable belum diset, verifikasi `apksigner verify --print-certs` hanya menampilkan output tanpa menolak APK bertanda kunci berbeda | Pilih satu: (a) fail-closed — `exit 1` bila var kosong (release wajib punya pin), atau (b) tulis pengecualian resmi di `docs/architecture/ADR-006-QUALITY-AND-RELEASE.md` + `::warning::` annotation + static contract test yang asserts gate ini tetap ada. Jangan biarkan skip tanpa jejak | **OPEN** — blocker Gate #2 (bukan blocker verification handoff) |
+| Medium | `.github/scripts/generate_release_notes.py` | **BARU:** Notes tidak memuat baris `Version Code` / `version_code_source` (grep `auto-allocated` → NO_MATCHES) maupun SHA-256 APK, padahal R1 mensyaratkan peringatan alokasi otomatis terlihat, dan downstream consumer (`UpdateChecker.kt`) memotong notes pada 400 karakter pertama | Tambahkan di bagian atas notes (setelah Highlight/Merged PR): `Version Code: <n> (<reserved\|auto-allocated>)`, `APK SHA-256: <hash>`, `Tag: vX.Y.Z` — pastikan Highlight tetap masuk 400 karakter pertama | **OPEN** |
+| Medium | `.github/workflows/release.yml` L382-L398 | Nama artefak yang di-download (`agy-remote-release-candidate`) dan nama file APK hanya diimpitkan dari `needs.contracts.outputs.version_name`; tidak ada assertion silang `version_code` / `application_id` terhadap artefak | Tambah assertion: filename harus `agy-remote-v${VERSION_NAME}.apk` DAN metadata artefak mencantumkan `application_id`+`version_code` yang sama dengan output `contracts` | **OPEN** (Low-Medium) |
+| Info | `tests/test_release_by_tag_contract.py` | QA sebelumnya melaporkan file ini hilang (risiko Major: D-01..D-08 tanpa guard). `list_files tests/` kini menemukannya, bersama `tests/workflow_dag_utils.py` (Dual-Mode YAML Parser Parity, `ep-495ddf2b`) | Pertahankan; jangan hapus tanpa PR review | **RESOLVED (的存在)** — butuh bukti full-suite `exit=0` |
 
-## ADR-to-Code Symbol Parity Check
-- PRD_CI_UNIT_TEST_CHAR_REPEAT_FIX (`"a".repeat(300)`, guard `test_kotlin_literal_repeat_contract.py`) vs kode: parity OK.
-- `DownloadCoordinator.MAX_FILENAME_LENGTH` / `sanitizeFilename` dirujuk tes yang sama; tidak ada perubahan API/kontrak.
-- Workflow `build.yml`/`release.yml` tidak disentuh: DAG, trigger, permissions, versi action Node 24 tidak berubah.
+## Keputusan Arsitektur yang Dikonfirmasi
+1. **R-A6 Flag Parity**: `resolve_release()` hanya boleh dipanggil dengan himpunan flag identik lintas job; `allocate_version_code()` (L109-L131) deterministik `max(lastDistributed, semua reserved) + 1` dengan fail-closed di batas baseline/max/kolisi.
+2. **Publish idempoten + hash parity**: artifact diverifikasi ulang terhadap `verify-metadata.outputs.apk_sha256` sebelum publish → mencegah APK ≠ APK yang diuji.
+3. **Pemisahan gerbang**: approval statis (dokumen ini) ≠ rilis publik. Rilis publik butuh CI Gradle hijau + Gate #2 smoke di perangkat fisik (learned rule `proj-41e685d5`).
 
-## Syarat sebelum merge/rilis
-1. Commit lokal oleh orkestrator (tanpa push/force); MANUAL_HANDOFF_REQUIRED.
-2. Konfirmasi status `tests/test_qa_contracts.py` (lihat temuan Info).
-3. Setelah push oleh orkestrator: run CI baru hijau (`compileDebugUnitTestKotlin` + `testDebugUnitTest`).
+## Syarat Pembuka Gate #2 (publish `production-release`)
+- G-1: `python3 -m unittest discover -s tests` via `tests/suite_report.py` → `exit=0`, hitungan PASS/FAIL/ERROR apa adanya.
+- G-2: F-01 & F-02 ditutup (fix atau pengecualian resmi terdokumentasi di ADR-006).
+- G-3: Smoke matrix Gate #2 (SM-01..SM-15) pada perangkat fisik API 21–35.
+
+## Catatan Eksekusi
+Architect tidak menjalankan `python3`/`gh`/`gradle` (SANDBOX_DENIED exit 126); bukti eksekusi test harus berasal dari qa-tester/devops.
