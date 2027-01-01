@@ -199,14 +199,13 @@ jobs:
         run: |
           set -euo pipefail
           test -f app/build/outputs/mapping/release/mapping.txt || { echo "ERROR: R8 mapping.txt missing"; exit 1; }
+          cp app/build/outputs/mapping/release/mapping.txt "${RUNNER_TEMP}/release-candidate/mapping.txt"
 
       - name: Upload release candidate and internal R8 mapping artifact
         uses: actions/upload-artifact@v4
         with:
           name: agy-remote-release-candidate
-          path: |
-            ${{ runner.temp }}/release-candidate/*
-            app/build/outputs/mapping/release/mapping.txt
+          path: ${{ runner.temp }}/release-candidate/*
           if-no-files-found: error
           retention-days: 90
 

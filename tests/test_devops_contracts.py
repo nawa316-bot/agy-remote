@@ -380,8 +380,16 @@ class ReleaseWorkflowContractTest(unittest.TestCase):
         # Protected environment for Gate #2 before publish
         publish_job = self.wf["jobs"]["publish"]
         self.assertEqual(publish_job.get("environment"), "production-release")
-        # R8 mapping must be uploaded as restricted internal artifact, not attached to gh release create
-        self.assertIn("agy-remote-r8-mapping-internal", self.raw)
+        # R8 mapping is staged in the internal candidate artifact, never attached to gh release create.
+        # A single upload root keeps files at the artifact top level (candidate/*.apk after download).
+        assemble_steps = self.wf["jobs"]["assemble-release"]["steps"]
+        uploads = [s for s in assemble_steps if str(s.get("uses", "")).startswith("actions/upload-artifact@")]
+        self.assertEqual(len(uploads), 1)
+        self.assertEqual(uploads[0]["with"]["name"], "agy-remote-release-candidate")
+        self.assertEqual(uploads[0]["with"]["path"], "${{ runner.temp }}/release-candidate/*")
+        self.assertEqual(uploads[0]["with"]["if-no-files-found"], "error")
+        self.assertIn("test -f app/build/outputs/mapping/release/mapping.txt", self.raw)
+        self.assertIn('"${RUNNER_TEMP}/release-candidate/mapping.txt"', self.raw)
         publish_steps_text = json.dumps(publish_job.get("steps", []))
         self.assertNotIn("mapping.txt", publish_steps_text)
         self.assertNotIn("assembleRelease", publish_steps_text)
