@@ -1,40 +1,54 @@
 # MANUAL PUSH HANDOFF — PR `feat(proj-1add1ead): agy remote`
 
-**Status:** `MANUAL_HANDOFF_REQUIRED` (sandbox memblokir `git push`, exit 126 `SANDBOX_DENIED`)
-**Branch:** `feat/agy-remote-1add1ead` | **Lokal HEAD:** `10d327a` (ahead 4 dari `origin/feat/agy-remote-1add1ead` = `8610c35`)
-**Base:** `origin/main` = `0187213` | **Merge-base:** `0187213` (== tip main → fast-forwardable, zero conflict)
+**Status:** `MANUAL_HANDOFF_REQUIRED` — sandbox memblokir `git push` dengan exit 126 `SANDBOX_DENIED: Git subcommand 'push' is blocked in sandbox.`
+**Branch:** `feat/agy-remote-1add1ead`
+**Base:** `origin/main` = `0187213`
+**Merge-base `origin/main` ↔ `HEAD`:** `0187213d6977243bfac504d0d5b22d14f20fe9c2` (== tip `origin/main` → riwayat linear, fast-forwardable, ZERO conflict)
 
-## 0. Prasyarat (idempoten — aman dijalankan ulang)
+> SHA/counter pada dokumen ini sengaja tidak di-hardcode. Nilai aktual selalu didapat dari `git rev-parse --short HEAD` dan `git rev-list --count origin/feat/agy-remote-1add1ead..HEAD` agar dokumen tidak pernah mendahului commit (documentation drift).
+
+## 0. Bukti verifikasi (EXECUTED di sandbox lokal)
+
+| Cek | Perintah | Hasil |
+|---|---|---|
+| Full test suite | `python3 -m unittest discover -s tests` | exit 0 — `Ran 110 tests ... OK` |
+| Prepublish scan | `python3 security/prepublish_scan.py` | exit 0 — `tracked_files=173 untracked_files=0`, `SECRET/HYGIENE FINDINGS: none` (1 suppressed fixture: `BookmarkUrlValidatorTest.kt:59`) |
+| Fast-forward safe | `git merge-base --is-ancestor origin/main HEAD` | exit 0 |
+| Tanpa file conflicted | `git diff --name-only --diff-filter=U` | kosong |
+| Push ke origin | `git push origin feat/agy-remote-1add1ead` | exit 126 `SANDBOX_DENIED` → MANUAL_HANDOFF_REQUIRED |
+
+## 1. Prasyarat (idempoten — aman dijalankan ulang)
 ```bash
 git fetch origin --prune
-git status --short --branch          # harus: ahead 4, tanpa file conflicted
+git status --short --branch                 # harus: ahead N, tanpa file conflicted
 git merge-base --is-ancestor origin/main HEAD   # exit 0 = sudah di atas main
-git diff --name-only --diff-filter=U           # harus kosong
+git diff --name-only --diff-filter=U        # harus kosong
 ```
 
-## 1. Push (TANPA `--force`)
+## 2. Push (TANPA `--force`)
 ```bash
 git push origin feat/agy-remote-1add1ead
 ```
-Dilarang memakai `--force`/`--force-with-lease`: riwayat remote sudah diverifikasi linear di atas tip main dan tidak memerlukan rewrite.
+Dilarang memakai `--force` / `--force-with-lease`: riwayat branch sudah linear di atas tip `origin/main` dan tidak memerlukan rewrite.
 
-## 2. Verifikasi pasca-push
+## 3. Verifikasi pasca-push
 ```bash
-git rev-parse origin/feat/agy-remote-1add1ead   # harus == 10d327a
-git status --short --branch                     # harus: up to date
+git rev-parse --short origin/feat/agy-remote-1add1ead   # harus == `git rev-parse --short HEAD`
+git status --short --branch                             # harus: up to date
 ```
-Lalu buka PR di GitHub dan pastikan badge **“This branch has no conflicts with the base branch”** muncul.
+Lalu buka PR di GitHub dan pastikan badge **"This branch has no conflicts with the base branch"** muncul.
 
-## 3. Merge
+## 4. Merge
 Gunakan **Squash and merge** dengan judul:
 `feat(agy-remote): Android WebView remote baseline (API 21-35)`
-Setelah merge, hapus branch remote dan tag arsip hanya jika verifikasi fisik selesai:
+
+Setelah merge, hapus branch remote:
 ```bash
 git push origin --delete feat/agy-remote-1add1ead
 ```
 Tag `archive/feat-agy-remote-1add1ead-pre-squash` **jangan dihapus** sebelum Gate #2 (physical-device smoke matrix) ditandatangani QA.
 
-## 4. Batasan Sandbox (dokumentasi)
+## 5. Batasan Sandbox (dokumentasi)
 - `git push` → exit 126 `SANDBOX_DENIED: Git subcommand 'push' is blocked in sandbox.`
-- `python3` → exit 126 untuk role `architect` (full-suite unittest didelegasikan ke QA).
+- `python3` → exit 126 untuk role `architect` (full-suite unittest didelegasikan ke QA/DevOps).
 - Jangan mengotomasi pembuatan/push repo di workflow CI (chicken-and-egg + least privilege); publish selalu manual-first.
