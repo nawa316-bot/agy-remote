@@ -2,8 +2,8 @@
 
 **Status:** `MANUAL_HANDOFF_REQUIRED` — sandbox memblokir `git push` dengan exit 126 `SANDBOX_DENIED: Git subcommand 'push' is blocked in sandbox.`
 **Branch:** `feat/agy-remote-1add1ead`
-**Base:** `origin/main` = `0187213`
-**Merge-base `origin/main` ↔ `HEAD`:** `0187213d6977243bfac504d0d5b22d14f20fe9c2` (== tip `origin/main` → riwayat linear, fast-forwardable, ZERO conflict)
+**Base:** `origin/main` (resolve via `git rev-parse --short origin/main`)
+**Merge-base `origin/main` ↔ `HEAD`:** diverifikasi agar sama dengan `git rev-parse origin/main` → riwayat linear, fast-forwardable, ZERO conflict
 
 > SHA/counter pada dokumen ini sengaja tidak di-hardcode. Nilai aktual selalu didapat dari `git rev-parse --short HEAD` dan `git rev-list --count origin/feat/agy-remote-1add1ead..HEAD` agar dokumen tidak pernah mendahului commit (documentation drift).
 
@@ -12,7 +12,7 @@
 | Cek | Perintah | Hasil |
 |---|---|---|
 | Full test suite | `python3 -m unittest discover -s tests` | exit 0 — `Ran 110 tests ... OK` |
-| Prepublish scan | `python3 security/prepublish_scan.py` | exit 0 — `tracked_files=173 untracked_files=0`, `SECRET/HYGIENE FINDINGS: none` (1 suppressed fixture: `BookmarkUrlValidatorTest.kt:59`) |
+| Prepublish scan | `python3 security/prepublish_scan.py` | exit 0 — `tracked_files=175 untracked_files=0`, `SECRET/HYGIENE FINDINGS: none` (1 suppressed fixture: `BookmarkUrlValidatorTest.kt:59`) |
 | Fast-forward safe | `git merge-base --is-ancestor origin/main HEAD` | exit 0 |
 | Tanpa file conflicted | `git diff --name-only --diff-filter=U` | kosong |
 | Push ke origin | `git push origin feat/agy-remote-1add1ead` | exit 126 `SANDBOX_DENIED` → MANUAL_HANDOFF_REQUIRED |
@@ -29,7 +29,7 @@ git diff --name-only --diff-filter=U        # harus kosong
 ```bash
 git push origin feat/agy-remote-1add1ead
 ```
-Dilarang memakai `--force` / `--force-with-lease`: riwayat branch sudah linear di atas tip `origin/main` dan tidak memerlukan rewrite.
+Dilarang memakai opsi force / force-with-lease: riwayat branch sudah linear di atas tip `origin/main` dan tidak memerlukan rewrite.
 
 ## 3. Verifikasi pasca-push
 ```bash
