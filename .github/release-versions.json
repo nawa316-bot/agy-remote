@@ -1,0 +1,9 @@
+{
+  "applicationId": "com.agy.remote",
+  "baselineVersionCode": 1,
+  "maxVersionCode": 2100000000,
+  "lastDistributedVersionCode": 0,
+  "releases": {
+    "v1.0.0": 1
+  }
+}

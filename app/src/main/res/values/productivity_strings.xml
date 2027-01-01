@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preset Prompt Snippets (ADR-005 §1) -->
+    <string name="productivity_preset_continue_title">Lanjutkan</string>
+    <string name="productivity_preset_continue_text">Lanjutkan langkah berikutnya.</string>
+    <string name="productivity_preset_summarize_title">Ringkas status saat ini</string>
+    <string name="productivity_preset_summarize_text">Ringkas status saat ini secara singkat.</string>
+    <string name="productivity_preset_tests_title">Jalankan test &amp; laporkan hasil</string>
+    <string name="productivity_preset_tests_text">Jalankan test &amp; laporkan hasil terbaru.</string>
+
+    <!-- Quick Control Pill & Bar (UI_SPEC §3.2) -->
+    <string name="productivity_cd_open_quick_bar">Buka bar kontrol cepat AGY Remote</string>
+    <string name="productivity_cd_collapse_quick_bar">Ciutkan bar kontrol cepat</string>
+    <string name="productivity_cd_nav_back">Halaman sebelumnya</string>
+    <string name="productivity_cd_nav_forward">Halaman berikutnya</string>
+    <string name="productivity_cd_nav_reload">Muat ulang halaman</string>
+    <string name="productivity_cd_nav_home">Kembali ke beranda AGY Remote</string>
+    <string name="productivity_cd_open_snippets">Buka Prompt Snippets</string>
+    <string name="productivity_cd_open_bookmarks">Buka Session Bookmarks</string>
+    <string name="productivity_cd_toggle_keep_screen_on">Aktifkan atau matikan layar tetap menyala</string>
+    <string name="productivity_cd_toggle_fullscreen">Aktifkan atau matikan mode layar penuh</string>
+    <string name="productivity_cd_open_settings">Buka Pengaturan</string>
+    <string name="productivity_keep_screen_on_enabled">Layar tetap menyala aktif</string>
+    <string name="productivity_keep_screen_on_disabled">Layar tetap menyala nonaktif</string>
+    <string name="productivity_fullscreen_enabled">Mode layar penuh aktif. Usap tepi layar untuk memunculkan bilah sistem.</string>
+    <string name="productivity_fullscreen_disabled">Mode layar penuh nonaktif</string>
+
+    <!-- Connection Watchdog Banner (UI_SPEC §3.5, ADR-005 §5) -->
+    <string name="productivity_banner_offline_text">Koneksi terputus. Menunggu jaringan…</string>
+    <string name="productivity_banner_offline_action">Coba Lagi</string>
+    <string name="productivity_banner_reconnected_text">Koneksi kembali terhubung</string>
+    <string name="productivity_banner_reconnected_action">Muat Ulang</string>
+    <string name="productivity_banner_limited_text">Koneksi terbatas atau belum tervalidasi</string>
+    <string name="productivity_banner_dismiss_cd">Tutup pemberitahuan koneksi</string>
+
+    <!-- Prompt Snippets Bottom Sheet (UI_SPEC §3.3, ADR-005 §1) -->
+    <string name="productivity_snippets_title">Prompt Snippets</string>
+    <string name="productivity_snippets_add_button">+ Tambah</string>
+    <string name="productivity_snippets_privacy_note">Disimpan lokal di perangkat. Jangan simpan kata sandi atau API key di snippet.</string>
+    <string name="productivity_snippets_section_presets">Preset Bawaan</string>
+    <string name="productivity_snippets_section_custom">Snippet Kustom</string>
+    <string name="productivity_snippets_preset_badge">Preset</string>
+    <string name="productivity_snippets_copy">Salin</string>
+    <string name="productivity_snippets_duplicate">Salin Kustom</string>
+    <string name="productivity_snippets_edit_cd">Ubah snippet</string>
+    <string name="productivity_snippets_delete_cd">Hapus snippet</string>
+    <string name="productivity_snippets_empty_title">Belum ada snippet kustom</string>
+    <string name="productivity_snippets_empty_subtitle">Simpan perintah yang sering dipakai agar cukup 1 tap untuk disalin.</string>
+    <string name="productivity_snippets_copied_toast">Prompt disalin ke clipboard</string>
+    <string name="productivity_snippets_copy_failed">Gagal menyalin teks ke clipboard</string>
+    <string name="productivity_snippets_saved">Snippet disimpan</string>
+    <string name="productivity_snippets_deleted">Snippet dihapus</string>
+    <string name="productivity_snippets_dialog_add_title">Tambah Prompt Snippet</string>
+    <string name="productivity_snippets_dialog_edit_title">Ubah Prompt Snippet</string>
+    <string name="productivity_snippets_field_title_hint">Judul (maks. 80 karakter)</string>
+    <string name="productivity_snippets_field_text_hint">Isi prompt (maks. 4.000 karakter)</string>
+    <string name="productivity_snippets_delete_confirm_title">Hapus snippet?</string>
+    <string name="productivity_snippets_delete_confirm_message">Snippet \"%1$s\" akan dihapus dari perangkat ini.</string>
+    <string name="productivity_storage_corruption_notice">Sebagian data lokal tidak terbaca dan dipertahankan tanpa ditimpa. Gunakan Hapus Semua Data di Pengaturan jika ingin mereset.</string>
+
+    <!-- Session Bookmarks Bottom Sheet (UI_SPEC §3.4, ADR-005 §3) -->
+    <string name="productivity_bookmarks_title">Session Bookmarks</string>
+    <string name="productivity_bookmarks_save_current_title">Simpan Sesi Saat Ini</string>
+    <string name="productivity_bookmarks_save_button">+ Simpan</string>
+    <string name="productivity_bookmarks_saved_badge">Tersimpan</string>
+    <string name="productivity_bookmarks_not_bookmarkable">Hanya URL https://antigravity.google.com/remote (tanpa query/token) yang dapat disimpan.</string>
+    <string name="productivity_bookmarks_empty_title">Belum ada sesi tersimpan</string>
+    <string name="productivity_bookmarks_empty_subtitle">Simpan URL sesi Antigravity aktif agar mudah dibuka kembali nanti.</string>
+    <string name="productivity_bookmarks_field_title_hint">Nama sesi (maks. 100 karakter)</string>
+    <string name="productivity_bookmarks_saved">Sesi disimpan ke Bookmarks</string>
+    <string name="productivity_bookmarks_deleted">Bookmark dihapus</string>
+    <string name="productivity_bookmarks_open_failed">URL bookmark tidak valid dan tidak dapat dibuka.</string>
+    <string name="productivity_bookmarks_delete_cd">Hapus bookmark</string>
+    <string name="productivity_bookmarks_delete_confirm_title">Hapus bookmark?</string>
+    <string name="productivity_bookmarks_delete_confirm_message">Bookmark \"%1$s\" akan dihapus. Sesi aktif di layar tetap berjalan.</string>
+
+    <!-- Native Settings Bottom Sheet (UI_SPEC §3.6, ADR-005 §4 & §6) -->
+    <string name="productivity_settings_title">Pengaturan</string>
+    <string name="productivity_settings_section_display">Tampilan &amp; Zoom</string>
+    <string name="productivity_settings_theme_label">Tema Aplikasi</string>
+    <string name="productivity_settings_theme_system">Sistem</string>
+    <string name="productivity_settings_theme_light">Terang</string>
+    <string name="productivity_settings_theme_dark">Gelap</string>
+    <string name="productivity_settings_theme_applied_notice">Tema disimpan. Berlaku penuh saat tampilan diperbarui tanpa memutus sesi aktif.</string>
+    <string name="productivity_settings_zoom_label">Ukuran Teks Web</string>
+    <string name="productivity_settings_zoom_85">85%</string>
+    <string name="productivity_settings_zoom_100">100%</string>
+    <string name="productivity_settings_zoom_115">115%</string>
+    <string name="productivity_settings_zoom_130">130%</string>
+    <string name="productivity_settings_immersive_title">Mode Layar Penuh (Immersive)</string>
+    <string name="productivity_settings_immersive_desc">Sembunyikan bilah status dan navigasi; usap dari tepi untuk menampilkannya lagi.</string>
+    <string name="productivity_settings_ptr_title">Pull-to-Refresh</string>
+    <string name="productivity_settings_ptr_desc">Aktifkan hanya jika diperlukan; dapat memengaruhi scroll internal halaman.</string>
+    <string name="productivity_settings_restore_bookmark_title">Buka Bookmark Terakhir saat Mulai</string>
+    <string name="productivity_settings_restore_bookmark_desc">Memuat bookmark terakhir yang dibuka; jika tidak tersedia, kembali ke beranda /remote.</string>
+
+    <string name="productivity_settings_section_screen_privacy">Layar &amp; Privasi</string>
+    <string name="productivity_settings_keep_screen_title">Keep Screen On</string>
+    <string name="productivity_settings_keep_screen_desc">Jaga layar tetap menyala saat memantau sesi agent berjalan lama.</string>
+    <string name="productivity_settings_privacy_title">Privacy Shield</string>
+    <string name="productivity_settings_privacy_desc">Sembunyikan tampilan konten di Android Recents dan blokir tangkapan layar.</string>
+
+    <string name="productivity_settings_section_session">Autentikasi &amp; Data Sesi</string>
+    <string name="productivity_settings_open_browser">Buka Login di Browser (Custom Tabs)</string>
+    <string name="productivity_settings_open_browser_desc">Gunakan browser sistem jika login Google menolak embedded WebView.</string>
+    <string name="productivity_settings_open_browser_failed">Browser eksternal tidak ditemukan di perangkat ini.</string>
+    <string name="productivity_settings_clear_cache">Bersihkan Cache</string>
+    <string name="productivity_settings_clear_cache_desc">Menghapus cache WebView tanpa menghapus sesi login atau data lokal.</string>
+    <string name="productivity_settings_clear_cache_done">Cache dibersihkan (sesi login tetap aman)</string>
+    <string name="productivity_settings_reset_all">Hapus Semua Data &amp; Keluar</string>
+    <string name="productivity_settings_reset_all_desc">Menghapus cookie, WebStorage, cache, snippet, bookmark, dan pengaturan lokal.</string>
+    <string name="productivity_settings_reset_confirm_title">Hapus Semua Data &amp; Keluar?</string>
+    <string name="productivity_settings_reset_confirm_message">Tindakan ini menghapus seluruh snippet kustom, bookmark, pengaturan lokal, cookie, dan sesi WebView di perangkat ini. Proses aplikasi akan dihentikan oleh sistem setelah penghapusan diterima; buka kembali aplikasi secara manual jika diperlukan. Akun Google pada browser eksternal tidak terpengaruh.</string>
+    <string name="productivity_settings_reset_confirm_positive">Hapus Semua</string>
+    <string name="productivity_settings_reset_done">Semua data sesi lokal telah dihapus</string>
+    <string name="productivity_settings_reset_failed">Gagal menghapus seluruh data lokal</string>
+
+    <string name="productivity_settings_section_diagnostics">Diagnostik Perangkat</string>
+    <string name="productivity_settings_diag_app">Aplikasi: %1$s</string>
+    <string name="productivity_settings_diag_api">Android API Level: %1$d</string>
+    <string name="productivity_settings_diag_webview">WebView: %1$s (%2$s)</string>
+    <string name="productivity_settings_diag_webview_unknown">WebView: Tidak terdeteksi (Fallback System WebView)</string>
+    <string name="productivity_settings_diag_webview_outdated">Versi WebView lawas. Perbarui Android System WebView di Play Store untuk hasil optimal.</string>
+
+    <!-- Common Actions -->
+    <string name="productivity_action_save">Simpan</string>
+    <string name="productivity_action_cancel">Batal</string>
+    <string name="productivity_action_delete">Hapus</string>
+</resources>

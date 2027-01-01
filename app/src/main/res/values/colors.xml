@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Theme Tokens (WCAG 2.1 AA Verified - DESIGN_TOKENS.md) -->
+    <color name="agy_bg_primary">#F8FAFC</color>
+    <color name="agy_surface_elevated">#FFFFFF</color>
+    <color name="agy_surface_variant">#EEF2F6</color>
+    <color name="agy_outline_hairline">#CBD5E1</color>
+    <color name="agy_outline_interactive">#64748B</color>
+
+    <color name="agy_text_primary">#0F172A</color>
+    <color name="agy_text_secondary">#475569</color>
+
+    <color name="agy_primary">#1D4ED8</color>
+    <color name="agy_on_primary">#FFFFFF</color>
+    <color name="agy_primary_container">#DBEAFE</color>
+    <color name="agy_on_primary_container">#1E3A8A</color>
+
+    <color name="agy_success">#15803D</color>
+    <color name="agy_on_success">#FFFFFF</color>
+    <color name="agy_success_container">#DCFCE7</color>
+    <color name="agy_on_success_container">#14532D</color>
+
+    <color name="agy_warning">#B45309</color>
+    <color name="agy_warning_container">#FEF3C7</color>
+    <color name="agy_on_warning_container">#78350F</color>
+
+    <color name="agy_error">#B91C1C</color>
+    <color name="agy_on_error">#FFFFFF</color>
+    <color name="agy_error_container">#FEE2E2</color>
+    <color name="agy_on_error_container">#7F1D1D</color>
+
+    <color name="agy_scrim">#800F172A</color>
+</resources>

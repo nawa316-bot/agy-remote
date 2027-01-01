@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/productivity_space_xs"
+    android:background="@drawable/bg_productivity_card"
+    android:elevation="@dimen/productivity_elevation_flat"
+    android:orientation="vertical"
+    android:padding="@dimen/productivity_space_sm">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtSnippetTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/txtSnippetPresetBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/productivity_space_xs"
+            android:background="@drawable/bg_productivity_pill_active"
+            android:paddingStart="@dimen/productivity_space_xs"
+            android:paddingTop="2dp"
+            android:paddingEnd="@dimen/productivity_space_xs"
+            android:paddingBottom="2dp"
+            android:text="@string/productivity_snippets_preset_badge"
+            android:textColor="@color/agy_on_primary_container"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtSnippetBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/productivity_space_xxs"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/agy_text_secondary"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/productivity_space_xs"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSnippetCopy"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_snippets_copy"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_primary"
+            android:textSize="14sp"
+            app:icon="@drawable/ic_productivity_copy"
+            app:iconTint="@color/agy_primary"
+            app:strokeColor="@color/agy_outline_interactive" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSnippetDuplicate"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/productivity_space_xs"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_snippets_duplicate"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnSnippetEdit"
+            android:layout_width="@dimen/productivity_touch_min"
+            android:layout_height="@dimen/productivity_touch_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/productivity_snippets_edit_cd"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            app:srcCompat="@drawable/ic_productivity_edit"
+            app:tint="@color/agy_text_secondary" />
+
+        <ImageButton
+            android:id="@+id/btnSnippetDelete"
+            android:layout_width="@dimen/productivity_touch_min"
+            android:layout_height="@dimen/productivity_touch_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/productivity_snippets_delete_cd"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            app:srcCompat="@drawable/ic_productivity_delete"
+            app:tint="@color/agy_error" />
+    </LinearLayout>
+</LinearLayout>

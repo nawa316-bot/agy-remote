@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="agy_space_xxs">4dp</dimen>
+    <dimen name="agy_space_xs">8dp</dimen>
+    <dimen name="agy_space_sm">12dp</dimen>
+    <dimen name="agy_space_md">16dp</dimen>
+    <dimen name="agy_space_lg">24dp</dimen>
+    <dimen name="agy_space_xl">32dp</dimen>
+
+    <dimen name="agy_touch_target_min">48dp</dimen>
+    <dimen name="agy_pill_height">48dp</dimen>
+    <dimen name="agy_progress_height">3dp</dimen>
+    <dimen name="agy_border_hairline">1dp</dimen>
+
+    <dimen name="agy_radius_sm">8dp</dimen>
+    <dimen name="agy_radius_md">12dp</dimen>
+    <dimen name="agy_radius_lg">20dp</dimen>
+    <dimen name="agy_radius_full">999dp</dimen>
+
+    <dimen name="agy_elevation_flat">0dp</dimen>
+    <dimen name="agy_elevation_bar">2dp</dimen>
+    <dimen name="agy_elevation_floating">4dp</dimen>
+</resources>

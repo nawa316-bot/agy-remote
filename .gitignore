@@ -1,0 +1,26 @@
+# AGY Remote — root .gitignore (SEC-PUB-01 / SEC-PUB-02 go-public gate)
+# Internal operational logs must never be published to the public remote.
+.sandbox-logs/
+security/internal_logs/
+
+# Environment & credential-bearing file classes
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+local.properties
+keystore.properties
+credentials.json
+
+# Local IDE / OS noise
+.idea/
+.DS_Store

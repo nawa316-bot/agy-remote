@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/quickControlRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Collapsed Floating Pill (48dp height, solid elevated surface + 1dp hairline border) -->
+    <FrameLayout
+        android:id="@+id/quickControlPill"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/productivity_pill_height"
+        android:minWidth="@dimen/productivity_touch_min"
+        android:minHeight="@dimen/productivity_touch_min"
+        android:background="@drawable/bg_productivity_pill"
+        android:clickable="true"
+        android:contentDescription="@string/productivity_cd_open_quick_bar"
+        android:elevation="@dimen/productivity_elevation_floating"
+        android:focusable="true"
+        android:paddingStart="@dimen/productivity_space_sm"
+        android:paddingEnd="@dimen/productivity_space_sm">
+
+        <ImageView
+            android:id="@+id/quickPillIcon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_productivity_remote"
+            app:tint="@color/agy_text_primary" />
+
+        <View
+            android:id="@+id/quickPillStatusDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_productivity_dot_primary"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Expanded Compact Control Bar (48dp height, horizontal scroll, 48dp touch targets) -->
+    <HorizontalScrollView
+        android:id="@+id/quickControlBar"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/productivity_pill_height"
+        android:background="@drawable/bg_productivity_pill"
+        android:elevation="@dimen/productivity_elevation_bar"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingStart="@dimen/productivity_space_xxs"
+        android:paddingEnd="@dimen/productivity_space_xxs"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnQuickCollapse"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_collapse_quick_bar"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_close"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickBack"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_nav_back"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_back"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickForward"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_nav_forward"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_forward"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickReload"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_nav_reload"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_reload"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickHome"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_nav_home"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_home"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickSnippets"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_open_snippets"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_snippets"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickBookmarks"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_open_bookmarks"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_bookmarks"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickKeepScreen"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_toggle_keep_screen_on"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_keep_screen"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickFullscreen"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_toggle_fullscreen"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_fullscreen"
+                app:tint="@color/agy_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnQuickSettings"
+                android:layout_width="@dimen/productivity_touch_min"
+                android:layout_height="@dimen/productivity_touch_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/productivity_cd_open_settings"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                app:srcCompat="@drawable/ic_productivity_settings"
+                app:tint="@color/agy_text_primary" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</FrameLayout>

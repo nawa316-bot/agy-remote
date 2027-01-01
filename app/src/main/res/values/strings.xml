@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AGY Remote</string>
+
+    <!-- Core Shell & Back Handling -->
+    <string name="press_back_again_to_exit">Tekan sekali lagi untuk keluar</string>
+    <string name="webview_loading_progress">Memuat halaman AGY Remote</string>
+
+    <!-- WebView Provider Warning Banner (EC-01) -->
+    <string name="webview_outdated_message">Versi Android System WebView lawas. Perbarui di Play Store agar tampilan optimal.</string>
+    <string name="action_update_webview">Perbarui</string>
+    <string name="action_dismiss_banner">Tutup</string>
+
+    <!-- OAuth / Browser Fallback Banner (EC-04) -->
+    <string name="auth_fallback_message">Autentikasi mungkin memerlukan browser sistem. Buka halaman login resmi di browser.</string>
+    <string name="action_open_login_browser">Buka Login di Browser</string>
+
+    <!-- Error & Recovery Overlays -->
+    <string name="error_main_frame_title">Tidak dapat terhubung ke AGY Remote</string>
+    <string name="error_main_frame_message">Periksa koneksi internet Anda lalu coba lagi, atau buka AGY Remote melalui browser.</string>
+    <string name="error_ssl_title">Koneksi aman terganggu</string>
+    <string name="error_ssl_message">Sertifikat keamanan situs tidak dapat diverifikasi. Demi keamanan, koneksi dibatalkan.</string>
+    <string name="error_untrusted_origin_title">Navigasi diblokir</string>
+    <string name="error_untrusted_origin_message">Halaman berada di luar domain AGY Remote yang diizinkan.</string>
+    <string name="error_renderer_lost_title">Tampilan web terhenti</string>
+    <string name="error_renderer_lost_message">Mesin tampilan web berhenti bekerja. Muat ulang sesi secara aman tanpa mengulangi perintah sebelumnya.</string>
+    <string name="error_webview_unavailable_title">Android System WebView tidak tersedia</string>
+    <string name="error_webview_unavailable_message">Perangkat tidak dapat memuat komponen WebView. Perbarui Android System WebView di Play Store atau buka AGY Remote di browser.</string>
+    <string name="empty_session_title">Belum ada sesi remote terbuka</string>
+    <string name="empty_session_message">Buka beranda AGY Remote untuk memulai atau melanjutkan sesi.</string>
+
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_open_remote_home">Buka AGY Remote</string>
+    <string name="action_open_in_browser">Buka di Browser</string>
+    <string name="action_update_play_store">Perbarui di Play Store</string>
+
+    <!-- External Navigation & Security Dialogs -->
+    <string name="external_browser_unavailable">Tidak ditemukan aplikasi browser pada perangkat ini.</string>
+    <string name="external_link_confirm_title">Buka tautan eksternal?</string>
+    <string name="external_link_confirm_message">Tautan ini berada di luar layanan Google (%1$s). Lanjutkan membuka di browser eksternal?</string>
+    <string name="external_http_confirm_message">Tautan ini menggunakan HTTP tidak terenkripsi (%1$s). Lanjutkan membuka di browser eksternal?</string>
+    <string name="navigation_blocked_message">Tautan diblokir demi keamanan.</string>
+    <string name="action_open">Buka</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_ok">OK</string>
+
+    <!-- JS Dialogs -->
+    <string name="js_dialog_title_format">Pesan dari %1$s</string>
+
+    <!-- File Upload & Download -->
+    <string name="upload_picker_unavailable">Pemilih file tidak tersedia pada perangkat ini.</string>
+    <string name="upload_invalid_selection">Sebagian atau seluruh file tidak dapat diakses oleh aplikasi.</string>
+    <string name="download_confirm_title">Unduh file?</string>
+    <string name="download_confirm_message">Simpan \"%1$s\" dari %2$s ke penyimpanan aplikasi?</string>
+    <string name="download_started_message">Unduhan dimulai: %1$s</string>
+    <string name="download_failed_message">Gagal memulai unduhan. Anda dapat mencoba membukanya di browser.</string>
+    <string name="download_browser_required_title">Unduhan memerlukan browser</string>
+    <string name="download_browser_required_message">File ini menggunakan mekanisme unduhan browser atau membutuhkan sesi browser. Buka AGY Remote di browser untuk mengunduh?</string>
+    <string name="action_download">Unduh</string>
+
+    <!-- Cache & Session Reset -->
+    <string name="cache_cleared_message">Cache WebView dibersihkan. Sesi login dipertahankan.</string>
+    <string name="session_reset_complete_message">Data sesi WebView telah dibersihkan.</string>
+    <string name="session_reset_failed_message">Gagal menghapus seluruh data aplikasi melalui sistem.</string>
+</resources>

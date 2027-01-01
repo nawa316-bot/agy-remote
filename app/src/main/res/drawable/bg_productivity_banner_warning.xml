@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/agy_warning_container" />
+    <stroke
+        android:width="@dimen/productivity_border_hairline"
+        android:color="@color/agy_warning" />
+    <corners android:radius="@dimen/productivity_radius_md" />
+</shape>

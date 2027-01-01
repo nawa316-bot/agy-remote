@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_productivity_sheet"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/productivity_space_md"
+        android:paddingTop="@dimen/productivity_space_sm"
+        android:paddingEnd="@dimen/productivity_space_md"
+        android:paddingBottom="@dimen/productivity_space_lg">
+
+        <View
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/productivity_space_sm"
+            android:background="@drawable/bg_productivity_handle"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_settings_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="20sp" />
+
+        <!-- Section 1: Display & Zoom -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_settings_section_display"
+            android:textColor="@color/agy_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_xs"
+            android:text="@string/productivity_settings_theme_label"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupTheme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_xxs"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipThemeSystem"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_theme_system" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipThemeLight"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_theme_light" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipThemeDark"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_theme_dark" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_sm"
+            android:text="@string/productivity_settings_zoom_label"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupZoom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_xxs"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipZoom85"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_zoom_85" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipZoom100"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_zoom_100" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipZoom115"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_zoom_115" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipZoom130"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/productivity_touch_min"
+                android:text="@string/productivity_settings_zoom_130" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchImmersiveMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_xs"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_immersive_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_xs"
+            android:text="@string/productivity_settings_immersive_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchPullToRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_ptr_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_xs"
+            android:text="@string/productivity_settings_ptr_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchRestoreLastBookmark"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_restore_bookmark_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:text="@string/productivity_settings_restore_bookmark_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <!-- Section 2: Screen & Privacy -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/productivity_border_hairline"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:background="@color/agy_outline_hairline" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_settings_section_screen_privacy"
+            android:textColor="@color/agy_primary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchKeepScreenOn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_xs"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_keep_screen_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_xs"
+            android:text="@string/productivity_settings_keep_screen_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchPrivacyShield"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_privacy_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:text="@string/productivity_settings_privacy_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <!-- Section 3: Auth & Session Data -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/productivity_border_hairline"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:background="@color/agy_outline_hairline" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_xs"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_settings_section_session"
+            android:textColor="@color/agy_primary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettingsOpenBrowser"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_open_browser"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_text_primary"
+            app:strokeColor="@color/agy_outline_interactive" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_sm"
+            android:text="@string/productivity_settings_open_browser_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettingsClearCache"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_clear_cache"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_text_primary"
+            app:strokeColor="@color/agy_outline_interactive" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_sm"
+            android:text="@string/productivity_settings_clear_cache_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSettingsResetAll"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_settings_reset_all"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_error"
+            app:strokeColor="@color/agy_error" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:text="@string/productivity_settings_reset_all_desc"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+
+        <!-- Section 4: Device Diagnostics -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/productivity_border_hairline"
+            android:layout_marginBottom="@dimen/productivity_space_md"
+            android:background="@color/agy_outline_hairline" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/productivity_space_xs"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_settings_section_diagnostics"
+            android:textColor="@color/agy_primary"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_productivity_card"
+            android:orientation="vertical"
+            android:padding="@dimen/productivity_space_sm">
+
+            <TextView
+                android:id="@+id/txtDiagAppVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/agy_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/txtDiagApiLevel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/agy_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtDiagWebViewVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="monospace"
+                android:textColor="@color/agy_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtDiagWebViewOutdated"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/productivity_space_xs"
+                android:background="@drawable/bg_productivity_banner_warning"
+                android:padding="@dimen/productivity_space_xs"
+                android:text="@string/productivity_settings_diag_webview_outdated"
+                android:textColor="@color/agy_on_warning_container"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

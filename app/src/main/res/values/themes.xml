@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AgyRemote" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/agy_primary</item>
+        <item name="colorOnPrimary">@color/agy_on_primary</item>
+        <item name="colorSecondary">@color/agy_primary</item>
+        <item name="colorOnSecondary">@color/agy_on_primary</item>
+        <item name="colorError">@color/agy_error</item>
+        <item name="colorOnError">@color/agy_on_error</item>
+        <item name="colorSurface">@color/agy_surface_elevated</item>
+        <item name="colorOnSurface">@color/agy_text_primary</item>
+        <item name="android:colorBackground">@color/agy_bg_primary</item>
+        <item name="android:windowBackground">@color/agy_bg_primary</item>
+        <item name="android:statusBarColor">@color/agy_bg_primary</item>
+        <item name="android:navigationBarColor">@color/agy_bg_primary</item>
+    </style>
+
+    <style name="Theme.AgyRemote.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/agy_bg_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.AgyRemote</item>
+    </style>
+</resources>

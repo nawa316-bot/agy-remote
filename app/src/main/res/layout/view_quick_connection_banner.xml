@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/connectionBannerRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/productivity_space_xs"
+    android:accessibilityLiveRegion="polite"
+    android:background="@drawable/bg_productivity_banner_error"
+    android:elevation="@dimen/productivity_elevation_bar"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/productivity_touch_min"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/productivity_space_sm"
+    android:paddingTop="@dimen/productivity_space_xxs"
+    android:paddingEnd="@dimen/productivity_space_xxs"
+    android:paddingBottom="@dimen/productivity_space_xxs"
+    android:visibility="gone">
+
+    <ImageView
+        android:id="@+id/connectionBannerIcon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="@dimen/productivity_space_xs"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_productivity_offline"
+        app:tint="@color/agy_on_error_container" />
+
+    <TextView
+        android:id="@+id/connectionBannerMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/productivity_banner_offline_text"
+        android:textColor="@color/agy_on_error_container"
+        android:textSize="14sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConnectionBannerAction"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/productivity_touch_min"
+        android:text="@string/productivity_banner_offline_action"
+        android:textAllCaps="false"
+        android:textColor="@color/agy_on_error_container"
+        android:textSize="14sp" />
+
+    <ImageButton
+        android:id="@+id/btnConnectionBannerDismiss"
+        android:layout_width="@dimen/productivity_touch_min"
+        android:layout_height="@dimen/productivity_touch_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/productivity_banner_dismiss_cd"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        app:srcCompat="@drawable/ic_productivity_close"
+        app:tint="@color/agy_on_error_container" />
+</LinearLayout>

@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/agy_bg_primary">
+
+    <!-- Layer 0: Remote WebView Container (Pull-to-Refresh default OFF per AC-04 & R-03) -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <FrameLayout
+            android:id="@+id/remoteContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Layer 1: Top Linear Progress Bar (3dp) -->
+    <ProgressBar
+        android:id="@+id/topProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/agy_progress_height"
+        android:layout_gravity="top"
+        android:contentDescription="@string/webview_loading_progress"
+        android:indeterminate="false"
+        android:max="100"
+        android:progress="0"
+        android:progressDrawable="@android:drawable/progress_horizontal"
+        android:progressTint="@color/agy_primary"
+        android:visibility="gone" />
+
+    <!-- Layer 2: Non-Blocking Top Docked Banners (max 1 active at a time by priority) -->
+    <LinearLayout
+        android:id="@+id/bannerHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/agy_space_xs"
+        android:paddingTop="@dimen/agy_space_xs"
+        android:paddingEnd="@dimen/agy_space_xs">
+
+        <!-- Connection Watchdog Banner Host (Mobile-2) -->
+        <FrameLayout
+            android:id="@+id/connectionBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="visible" />
+
+        <!-- OAuth / Browser Fallback Banner (EC-04) -->
+        <LinearLayout
+            android:id="@+id/authFallbackBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/bg_banner_info"
+            android:elevation="@dimen/agy_elevation_bar"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/agy_touch_target_min"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/agy_space_sm"
+            android:paddingTop="@dimen/agy_space_xs"
+            android:paddingEnd="@dimen/agy_space_xxs"
+            android:paddingBottom="@dimen/agy_space_xs"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/authFallbackText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/auth_fallback_message"
+                android:textColor="@color/agy_on_primary_container"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAuthOpenBrowser"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/agy_touch_target_min"
+                android:text="@string/action_open_login_browser"
+                android:textAllCaps="false"
+                android:textColor="@color/agy_on_primary_container" />
+
+            <ImageButton
+                android:id="@+id/btnAuthBannerDismiss"
+                android:layout_width="@dimen/agy_touch_target_min"
+                android:layout_height="@dimen/agy_touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_dismiss_banner"
+                app:srcCompat="@drawable/ic_close"
+                app:tint="@color/agy_on_primary_container" />
+
+        </LinearLayout>
+
+        <!-- Outdated WebView Warning Banner (EC-01) -->
+        <LinearLayout
+            android:id="@+id/providerWarningBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/bg_banner_warning"
+            android:elevation="@dimen/agy_elevation_bar"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/agy_touch_target_min"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/agy_space_sm"
+            android:paddingTop="@dimen/agy_space_xs"
+            android:paddingEnd="@dimen/agy_space_xxs"
+            android:paddingBottom="@dimen/agy_space_xs"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="@dimen/agy_space_xs"
+                android:contentDescription="@null"
+                app:srcCompat="@drawable/ic_warning"
+                app:tint="@color/agy_on_warning_container" />
+
+            <TextView
+                android:id="@+id/providerWarningText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/webview_outdated_message"
+                android:textColor="@color/agy_on_warning_container"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUpdateWebView"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/agy_touch_target_min"
+                android:text="@string/action_update_webview"
+                android:textAllCaps="false"
+                android:textColor="@color/agy_on_warning_container" />
+
+            <ImageButton
+                android:id="@+id/btnDismissWebViewBanner"
+                android:layout_width="@dimen/agy_touch_target_min"
+                android:layout_height="@dimen/agy_touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_dismiss_banner"
+                app:srcCompat="@drawable/ic_close"
+                app:tint="@color/agy_on_warning_container" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Layer 3: Main-Frame Error / Recovery / Empty Overlay -->
+    <LinearLayout
+        android:id="@+id/errorContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/agy_bg_primary"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/agy_space_lg"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/errorIcon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="@dimen/agy_space_md"
+            android:contentDescription="@null"
+            app:srcCompat="@drawable/ic_error_outline"
+            app:tint="@color/agy_error" />
+
+        <TextView
+            android:id="@+id/errorTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/agy_space_xs"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/error_main_frame_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/errorMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/agy_space_lg"
+            android:gravity="center"
+            android:maxWidth="420dp"
+            android:text="@string/error_main_frame_message"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnErrorRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/agy_space_xs"
+            android:minWidth="200dp"
+            android:minHeight="@dimen/agy_touch_target_min"
+            android:text="@string/action_retry"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_on_primary"
+            app:backgroundTint="@color/agy_primary"
+            app:cornerRadius="@dimen/agy_radius_sm" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnErrorOpenBrowser"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/agy_space_xs"
+            android:minWidth="200dp"
+            android:minHeight="@dimen/agy_touch_target_min"
+            android:text="@string/action_open_in_browser"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_primary"
+            app:cornerRadius="@dimen/agy_radius_sm"
+            app:strokeColor="@color/agy_outline_interactive"
+            app:strokeWidth="@dimen/agy_border_hairline" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnErrorUpdateWebView"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/agy_touch_target_min"
+            android:text="@string/action_update_play_store"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_warning"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- Layer 3.5: HTML5 Custom Fullscreen Container -->
+    <FrameLayout
+        android:id="@+id/fullscreenCustomViewContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:visibility="gone" />
+
+    <!-- Layer 4: Quick Control Pill / Bar Host (Mobile-2) -->
+    <FrameLayout
+        android:id="@+id/quickControlHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

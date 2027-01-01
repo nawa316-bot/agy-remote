@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_productivity_sheet"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/productivity_space_md"
+    android:paddingTop="@dimen/productivity_space_sm"
+    android:paddingEnd="@dimen/productivity_space_md"
+    android:paddingBottom="@dimen/productivity_space_md">
+
+    <View
+        android:layout_width="32dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/productivity_space_sm"
+        android:background="@drawable/bg_productivity_handle"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_snippets_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="20sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddSnippet"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/agy_primary"
+            android:minHeight="@dimen/productivity_touch_min"
+            android:text="@string/productivity_snippets_add_button"
+            android:textAllCaps="false"
+            android:textColor="@color/agy_on_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/productivity_space_xxs"
+        android:layout_marginBottom="@dimen/productivity_space_sm"
+        android:text="@string/productivity_snippets_privacy_note"
+        android:textColor="@color/agy_text_secondary"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/txtSnippetsCorruptionNotice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/productivity_space_sm"
+        android:background="@drawable/bg_productivity_banner_warning"
+        android:padding="@dimen/productivity_space_sm"
+        android:text="@string/productivity_storage_corruption_notice"
+        android:textColor="@color/agy_on_warning_container"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/progressSnippetsLoading"
+        style="?android:attr/progressBarStyleSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_margin="@dimen/productivity_space_md"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerSnippets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:nestedScrollingEnabled="true"
+        android:overScrollMode="ifContentScrolls" />
+
+    <LinearLayout
+        android:id="@+id/emptyCustomSnippetsNotice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/productivity_space_xs"
+        android:background="@drawable/bg_productivity_card"
+        android:orientation="vertical"
+        android:padding="@dimen/productivity_space_sm"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/productivity_snippets_empty_title"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/productivity_space_xxs"
+            android:text="@string/productivity_snippets_empty_subtitle"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

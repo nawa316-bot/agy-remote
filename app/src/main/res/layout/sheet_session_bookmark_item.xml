@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bookmarkItemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/productivity_space_xs"
+    android:background="@drawable/bg_productivity_card"
+    android:clickable="true"
+    android:elevation="@dimen/productivity_elevation_flat"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/productivity_touch_min"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/productivity_space_sm"
+    android:paddingTop="@dimen/productivity_space_xs"
+    android:paddingEnd="@dimen/productivity_space_xxs"
+    android:paddingBottom="@dimen/productivity_space_xs">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtBookmarkTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/agy_text_primary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/txtBookmarkUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:textColor="@color/agy_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnBookmarkDelete"
+        android:layout_width="@dimen/productivity_touch_min"
+        android:layout_height="@dimen/productivity_touch_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/productivity_bookmarks_delete_cd"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        app:srcCompat="@drawable/ic_productivity_delete"
+        app:tint="@color/agy_error" />
+</LinearLayout>

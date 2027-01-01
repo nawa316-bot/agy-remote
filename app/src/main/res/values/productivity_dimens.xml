@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="productivity_space_xxs">4dp</dimen>
+    <dimen name="productivity_space_xs">8dp</dimen>
+    <dimen name="productivity_space_sm">12dp</dimen>
+    <dimen name="productivity_space_md">16dp</dimen>
+    <dimen name="productivity_space_lg">24dp</dimen>
+    <dimen name="productivity_touch_min">48dp</dimen>
+    <dimen name="productivity_pill_height">48dp</dimen>
+    <dimen name="productivity_border_hairline">1dp</dimen>
+    <dimen name="productivity_radius_sm">8dp</dimen>
+    <dimen name="productivity_radius_md">12dp</dimen>
+    <dimen name="productivity_radius_lg">20dp</dimen>
+    <dimen name="productivity_radius_full">999dp</dimen>
+    <dimen name="productivity_elevation_flat">0dp</dimen>
+    <dimen name="productivity_elevation_bar">2dp</dimen>
+    <dimen name="productivity_elevation_floating">4dp</dimen>
+    <dimen name="productivity_sheet_max_width">0dp</dimen>
+</resources>
