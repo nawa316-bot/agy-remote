@@ -165,6 +165,48 @@ def validate_main_only_triggers(wf):
     return True
 
 
+NODE24_ACTION_VERSIONS = {
+    "actions/checkout": "v7",
+    "actions/setup-java": "v6",
+    "android-actions/setup-android": "v4",
+    "gradle/actions/setup-gradle": "v6",
+    "gradle/actions/wrapper-validation": "v6",
+}
+
+LEGACY_ACTION_REFS = {
+    "actions/checkout@v4",
+    "actions/setup-java@v4",
+    "android-actions/setup-android@v3",
+    "gradle/actions/setup-gradle@v4",
+    "gradle/actions/wrapper-validation@v4",
+}
+
+def assert_no_legacy_actions(raw: str) -> None:
+    for legacy in sorted(LEGACY_ACTION_REFS):
+        if legacy in raw:
+            raise AssertionError(f"Legacy Node 20 action still referenced: {legacy}")
+
+def duplicate_step_keys(workflow):
+    duplicates = []
+    for jid, job in workflow["jobs"].items():
+        seen_uses = set()
+        seen_names = set()
+        for step in job.get("steps", []):
+            if not isinstance(step, dict):
+                continue
+            uses = step.get("uses")
+            if uses:
+                if uses in seen_uses:
+                    duplicates.append(f"{jid}: duplicate uses {uses}")
+                seen_uses.add(uses)
+            name = step.get("name")
+            if name:
+                if name in seen_names:
+                    duplicates.append(f"{jid}: duplicate step name {name}")
+                seen_names.add(name)
+    return duplicates
+
+
 class BuildWorkflowContractTest(unittest.TestCase):
     """ADR-006 §1-§3 contracts for .github/workflows/build.yml."""
 
@@ -338,11 +380,85 @@ class ReleaseWorkflowContractTest(unittest.TestCase):
         # Protected environment for Gate #2 before publish
         publish_job = self.wf["jobs"]["publish"]
         self.assertEqual(publish_job.get("environment"), "production-release")
-        # R8 mapping must be uploaded as restricted internal artifact, not attached to gh release create
-        self.assertIn("agy-remote-r8-mapping-internal", self.raw)
+        # R8 mapping is staged in the internal candidate artifact, never attached to gh release create.
+        # A single upload root keeps files at the artifact top level (candidate/*.apk after download).
+        assemble_steps = self.wf["jobs"]["assemble-release"]["steps"]
+        uploads = [s for s in assemble_steps if str(s.get("uses", "")).startswith("actions/upload-artifact@")]
+        self.assertEqual(len(uploads), 1)
+        self.assertEqual(uploads[0]["with"]["name"], "agy-remote-release-candidate")
+        self.assertEqual(uploads[0]["with"]["path"], "${{ runner.temp }}/release-candidate/*")
+        self.assertEqual(uploads[0]["with"]["if-no-files-found"], "error")
+        self.assertIn("test -f app/build/outputs/mapping/release/mapping.txt", self.raw)
+        self.assertIn('"${RUNNER_TEMP}/release-candidate/mapping.txt"', self.raw)
         publish_steps_text = json.dumps(publish_job.get("steps", []))
         self.assertNotIn("mapping.txt", publish_steps_text)
         self.assertNotIn("assembleRelease", publish_steps_text)
+
+
+class Node24ActionContractTest(unittest.TestCase):
+    """AC-01/AC-02/EC-01/EC-02: Node 24 action parity & anti-duplication."""
+
+    def setUp(self):
+        self.build_raw = BUILD_WF.read_text(encoding="utf-8")
+        self.release_raw = RELEASE_WF.read_text(encoding="utf-8")
+        self.build_wf = load_workflow(BUILD_WF)
+        self.release_wf = load_workflow(RELEASE_WF)
+
+    def test_build_node24_action_parity(self):
+        assert_no_legacy_actions(self.build_raw)
+        expected = {
+            "actions/checkout@v7": 4,
+            "actions/setup-java@v6": 3,
+            "android-actions/setup-android@v4": 3,
+            "gradle/actions/wrapper-validation@v6": 1,
+            "gradle/actions/setup-gradle@v6": 3,
+        }
+        for action, count in expected.items():
+            self.assertEqual(
+                self.build_raw.count(action),
+                count,
+                f"{action} expected {count} occurrences in build.yml",
+            )
+
+    def test_release_node24_action_parity(self):
+        assert_no_legacy_actions(self.release_raw)
+        expected = {
+            "actions/checkout@v7": 5,
+            "actions/setup-java@v6": 4,
+            "android-actions/setup-android@v4": 4,
+            "gradle/actions/wrapper-validation@v6": 1,
+            "gradle/actions/setup-gradle@v6": 3,
+        }
+        for action, count in expected.items():
+            self.assertEqual(
+                self.release_raw.count(action),
+                count,
+                f"{action} expected {count} occurrences in release.yml",
+            )
+
+    def test_no_duplicate_steps_in_any_job(self):
+        self.assertEqual(duplicate_step_keys(self.build_wf), [])
+        self.assertEqual(duplicate_step_keys(self.release_wf), [])
+
+    def test_legacy_action_negative_fails_closed(self):
+        with self.assertRaises(AssertionError):
+            assert_no_legacy_actions("uses: actions/checkout@v4")
+
+    def test_duplicate_step_detection_negative(self):
+        wf = parse_workflow_text(
+            """
+name: DuplicateStep
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
+"""
+        )
+        self.assertTrue(duplicate_step_keys(wf))
 
 
 class ResolveReleaseAndProguardContractTest(unittest.TestCase):
