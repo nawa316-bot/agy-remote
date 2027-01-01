@@ -8,6 +8,10 @@
 
 ---
 
+## 0. CI Wrapper-Validation Guard (proj-5a5e2827 — Incident run 53127594129)
+
+Fix kegagalan step `gradle/actions/wrapper-validation@v6` pada repo tanpa `gradle/wrapper/gradle-wrapper.jar`: guard `if: ${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') != '' }}` di `build.yml` & `release.yml`, fallback `gradle` global tetap, kontrak test fail-closed `tests/test_wrapper_validation_guard.py`. Detail, bukti verifikasi, dan status git: `docs/devops/DEPLOYMENT_LOG_WRAPPER_GUARD.md`.
+
 ## 1. Deliverables Implemented (ADR-006 Compliance)
 
 | File | Purpose | Status |

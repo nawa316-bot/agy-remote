@@ -14,11 +14,17 @@ Kontrak yang dikunci di sini (fail-closed):
 """
 
 import os
+import sys
 import unittest
 
-import yaml
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TESTS_DIR = os.path.join(ROOT, "tests")
+if TESTS_DIR not in sys.path:
+    sys.path.insert(0, TESTS_DIR)
+
+# Parser bersama berbasis stdlib (ADR-006 §3): job CI `contracts` tidak memasang PyYAML.
+from workflow_dag_utils import parse_workflow_text  # noqa: E402
+
 BUILD = os.path.join(ROOT, ".github", "workflows", "build.yml")
 RELEASE = os.path.join(ROOT, ".github", "workflows", "release.yml")
 
@@ -43,12 +49,12 @@ FORBIDDEN_LEGACY = (
 def assert_wrapper_validation_guarded(workflow_doc):
     """Fail-closed helper: validasi presence + guard step wrapper-validation.
 
-    Menerima dict hasil `yaml.safe_load` atau teks YAML mentah.
+    Menerima dict hasil `parse_workflow_text` atau teks YAML mentah.
     Menghasilkan AssertionError pada setiap pelanggaran (tidak pernah skip diam-diam).
     Mengembalikan step yang tervalidasi untuk inspeksi lanjutan.
     """
     if isinstance(workflow_doc, str):
-        workflow_doc = yaml.safe_load(workflow_doc)
+        workflow_doc = parse_workflow_text(workflow_doc)
     assert isinstance(workflow_doc, dict), "workflow harus berupa YAML mapping"
     jobs = workflow_doc.get("jobs")
     assert isinstance(jobs, dict) and jobs, "workflow tidak memiliki `jobs`"
@@ -109,8 +115,8 @@ class WrapperValidationGuardContractTest(unittest.TestCase):
             cls.build_text = fh.read()
         with open(RELEASE, "r", encoding="utf-8") as fh:
             cls.release_text = fh.read()
-        cls.build_doc = yaml.safe_load(cls.build_text)
-        cls.release_doc = yaml.safe_load(cls.release_text)
+        cls.build_doc = parse_workflow_text(cls.build_text)
+        cls.release_doc = parse_workflow_text(cls.release_text)
 
     # --- Positive contract (real workflows) ---
     def test_wrapper_validation_guarded_in_build_yml(self):
@@ -199,6 +205,29 @@ class WrapperValidationGuardContractTest(unittest.TestCase):
             {
                 "name": "Validate Gradle wrapper",
                 "if": "${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') == '' }}",
+                "uses": WRAPPER_VALIDATION,
+            },
+        ])
+        with self.assertRaises(AssertionError):
+            assert_wrapper_validation_guarded(doc)
+
+    def test_ec07_guard_with_always_shortcircuit_fails(self):
+        doc = self._synthetic([
+            {
+                "name": "Validate Gradle wrapper",
+                "if": "${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') != '' || always() }}",
+                "uses": WRAPPER_VALIDATION,
+            },
+        ])
+        with self.assertRaises(AssertionError):
+            assert_wrapper_validation_guarded(doc)
+
+    def test_ec08_continue_on_error_on_wrapper_validation_fails(self):
+        doc = self._synthetic([
+            {
+                "name": "Validate Gradle wrapper",
+                "if": "${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') != '' }}",
+                "continue-on-error": True,
                 "uses": WRAPPER_VALIDATION,
             },
         ])
