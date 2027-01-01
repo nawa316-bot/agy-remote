@@ -175,6 +175,20 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Preflight signer certificate pin (fail-closed, before build)
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.AGY_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${EXPECTED_CERT_SHA256}" ]; then
+            echo "::error::AGY_RELEASE_CERT_SHA256 belum diisi; build release ditolak." >&2
+            exit 1
+          fi
+          if ! printf '%s\n' "${EXPECTED_CERT_SHA256}" | grep -Eq '^[0-9a-fA-F]{64}$'; then
+            echo "::error::AGY_RELEASE_CERT_SHA256 harus tepat 64 karakter hex tanpa titik dua." >&2
+            exit 1
+          fi
+
       - name: Materialize release signing keystore (fail-closed)
         env:
           AGY_KEYSTORE_BASE64: ${{ secrets.AGY_KEYSTORE_BASE64 }}
@@ -313,7 +327,7 @@ jobs:
           META_FILE="candidate/output-metadata.json"
 
           if [ ! -f "${APK_FILE}" ] || [ ! -f "${SHA_FILE}" ] || [ ! -f "${META_FILE}" ]; then
-            echo "ERROR: Missing release candidate files for verification." >&2
+            echo "::error::Missing release candidate files for verification." >&2
             exit 1
           fi
 
@@ -338,22 +352,27 @@ jobs:
           ACTUAL_VERSION_CODE=$("${APKANALYZER}" manifest version-code "${APK_FILE}")
 
           if [ "${ACTUAL_APP_ID}" != "${EXPECTED_APP_ID}" ]; then
-            echo "ERROR: APK applicationId '${ACTUAL_APP_ID}' != '${EXPECTED_APP_ID}'" >&2
+            echo "::error::APK applicationId '${ACTUAL_APP_ID}' != contracts '${EXPECTED_APP_ID}'" >&2
             exit 1
           fi
           if [ "${ACTUAL_VERSION_NAME}" != "${EXPECTED_VERSION_NAME}" ]; then
-            echo "ERROR: APK versionName '${ACTUAL_VERSION_NAME}' != '${EXPECTED_VERSION_NAME}'" >&2
+            echo "::error::APK versionName '${ACTUAL_VERSION_NAME}' != contracts '${EXPECTED_VERSION_NAME}'" >&2
             exit 1
           fi
           if [ "${ACTUAL_VERSION_CODE}" != "${EXPECTED_VERSION_CODE}" ]; then
-            echo "ERROR: APK versionCode '${ACTUAL_VERSION_CODE}' != '${EXPECTED_VERSION_CODE}'" >&2
+            echo "::error::APK versionCode '${ACTUAL_VERSION_CODE}' != contracts '${EXPECTED_VERSION_CODE}'" >&2
             exit 1
           fi
 
           CERT_OUTPUT=$("${APKSIGNER}" verify --print-certs "${APK_FILE}")
           echo "${CERT_OUTPUT}"
-          if [ -n "${EXPECTED_CERT_SHA256}" ]; then
-            echo "${CERT_OUTPUT}" | grep -iF "${EXPECTED_CERT_SHA256}" >/dev/null
+          if [ -z "${EXPECTED_CERT_SHA256}" ]; then
+            echo "::error::EXPECTED_CERT_SHA256 kosong; gate identitas signer wajib fail-closed." >&2
+            exit 1
+          fi
+          if ! echo "${CERT_OUTPUT}" | grep -iF "${EXPECTED_CERT_SHA256}" >/dev/null; then
+            echo "::error::Signer certificate SHA-256 tidak cocok dengan EXPECTED_CERT_SHA256." >&2
+            exit 1
           fi
 
           echo "apk_sha256=${APK_SHA256}" >> "${GITHUB_OUTPUT}"

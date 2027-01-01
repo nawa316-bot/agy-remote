@@ -1,6 +1,6 @@
 # PRD — Release APK Lengkap Berdasarkan Tag (`agy-remote`, proj-cbcfddd5)
 
-**Versi:** 1.1.0 (REPLANNING R1 — `code_review_rejected`)
+**Versi:** 1.4.0 (REPLANNING R4 — `qa_rejected/CODE_FAILURE` lokal EXIT=1; addendum wajib: `docs/PRD_RELEASE_BY_TAG_REPLAN_R4.md`)
 **Pemilik:** PM (instance=pm)
 **Status:** REVISED — menunggu re-review architect (Gate #2 publish tetap ditahan)
 **Addendum wajib baca:** `docs/PRD_RELEASE_BY_TAG_REPLAN_R1.md` (decision log D-01..D-08, EC-R1-01..EC-R1-08, team_plan v1.1.0, budget & risiko per fase)

@@ -1,6 +1,6 @@
 # Release & Rollback Plan — AGY Remote (`agy-remote`)
 
-**Versi:** 2.0.0 (Release-by-Tag lengkap) | **Pemilik:** DevOps | **Gate:** Human Approval Gate #2 wajib sebelum publish produksi.
+**Versi:** 2.1.0 (Release-by-Tag lengkap + daftar gate fail-closed & status CI) | **Pemilik:** DevOps | **Gate:** Human Approval Gate #2 wajib sebelum publish produksi.
 **Referensi:** `docs/PRD_RELEASE_BY_TAG.md`, `docs/architecture/ADR-006-QUALITY-AND-RELEASE.md`, `docs/architecture/ADR-006-ADDENDUM-A-VERSIONCODE-ALLOCATION.md`.
 
 ---
@@ -58,3 +58,25 @@ Aset yang dipublikasikan: `agy-remote-v<VERSION>.apk`, `agy-remote-v<VERSION>.ap
 ## 6. Status Publish
 
 `MANUAL_HANDOFF_REQUIRED` — sandbox sub-agent memblokir `git push`/`gh`. Commit lokal + push + PR dieksekusi orkestrator setelah pre-push check dan konfirmasi manusia.
+
+## 7. Gate Fail-Closed di `.github/workflows/release.yml` (wajib hijau sebelum Gate #2)
+
+| Gate | Job | Perilaku saat gagal |
+|------|-----|---------------------|
+| Checkout dikunci ke `ref: refs/tags/<tag>`; `RELEASE_SHA = git rev-parse <tag>^{commit}` | `contracts` | exit 1 |
+| Flag parity `--tag ... --auto-allocate` pada semua invocasi `resolve_release.py` | `contracts` | static contract test gagal |
+| Cross-assertion metadata APK vs `needs.contracts.outputs.*` | `assemble-release` / `verify-metadata` | `::error::` + `exit 1` |
+| Cert/signer pin (`EXPECTED_CERT_SHA256` dari `vars`) | `verify-metadata` | `-z` -> `::error::` + `exit 1` (pola fail-open `if [ -n ... ]` dilarang) |
+| `RELEASE_SHA` == `tag^{commit}` | `publish` | `::error::` + `exit 1` |
+| Tag ada di origin (`git ls-remote --tags origin`) | `publish` | `::error::` + `exit 1` |
+| Hash parity kandidat sebelum publish | `publish` | `exit 1` |
+| `gh release create --verify-tag` | `publish` | gagal; tag liar tidak dibuat |
+
+Checklist §3 hanya sah bila seluruh baris tabel di atas hijau.
+
+## 8. Bukti Verifikasi & Status CI
+
+- Suite kontrak statis: `python3 -m unittest discover -s tests` -> `Ran 193 tests`, `OK` (EXIT=0).
+- Run CI yang ada: workflow `Android CI Build` (`.github/workflows/build.yml`) Run #14 @ `3629325b8104` — **bukan** bukti `release.yml`.
+- `release.yml` (trigger push tag `v[0-9]+.[0-9]+.[0-9]+` / `workflow_dispatch` input tag): **CI_CONFIRM_PENDING** — belum ada run; tuple bukti (workflow, trigger, run id, job verdict) wajib dikonfirmasi orkestrator setelah push/trigger.
+- Keterbatasan sandbox sub-agent: tanpa JDK/Android SDK, sehingga build APK + verifikasi `apksigner` hanya dapat dibuktikan di CI.

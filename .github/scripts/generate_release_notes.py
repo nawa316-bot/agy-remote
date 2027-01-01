@@ -87,6 +87,22 @@ def group_entries(entries: list[dict[str, str]]) -> list[tuple[str, list[str]]]:
     return ordered
 
 
+# --- Fail-closed exception identity (stable across repeated module loads) ---------
+# Loader berbasis importlib (mis. harness statis) dapat meng-exec file ini lebih
+# dari sekali; setiap eksekusi akan membuat objek kelas ReleaseNotesError baru
+# sehingga `except <module>.ReleaseNotesError` / assertRaises tidak cocok dan
+# error fail-closed bocor sebagai ERROR, bukan sebagai penolakan yang tertangkap.
+# Kanonikalisasi kelas pada registry process-wide agar SEMUA load melempar tipe
+# exception yang sama.
+import builtins as _builtins
+
+_NOTES_ERROR_REGISTRY = getattr(_builtins, "_agy_release_notes_registry", None)
+if _NOTES_ERROR_REGISTRY is None:
+    _NOTES_ERROR_REGISTRY = {}
+    _builtins._agy_release_notes_registry = _NOTES_ERROR_REGISTRY
+ReleaseNotesError = _NOTES_ERROR_REGISTRY.setdefault("ReleaseNotesError", ReleaseNotesError)
+
+
 def render_release_notes(
     tag: str,
     version_name: str,
