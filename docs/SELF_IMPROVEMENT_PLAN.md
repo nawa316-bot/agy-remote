@@ -1,60 +1,90 @@
-# Self-Improvement Plan — Stop PR Conflict Deadlock (proj-2f6ce721)
+# Self-Improvement Plan — Objektif Verifikasi Konflik & Handoff Push (`proj-2f6ce721`)
 
-**Status:** ESCALATION (retry > 3, repeated loop)
-**Version:** 2.0
-**Focus:** Process improvement. Not a feature PR fix.
+**Status:** ESCALATION (retry > 3 / pola berulang) — **Living document**: satu-satunya sumber rujukan SOP; dilarang membuat dokumen handoff/review baru per iterasi.
+**Fokus:** Perbaikan proses tim; bukan pengerjaan fitur/PR langsung.
 
-## 1. Root Causes Identified
-1. **Sandbox Role Command Permission Mismatch:** Architect attempted `gh pr view` (binary not allowed for role `architect`) and `git grep` with `>>` pattern (shell operator blocked). These exit 126 errors generated noisy verification failures, not actual PR conflicts.
-2. **Missing One-Shot Push Evidence:** DevOps repeatedly asked clarifying questions instead of executing the prescribed `git add` + `git commit` + `git push` sequence and reporting per-step exit codes. This delayed push proof required by PM signoff.
-3. **No Local Mergeable Evidence Path:** Since `gh` is unavailable to architect and shell operators are blocked, the team lacked an approved local equivalent for `mergeable=CLEAN`, causing deadlock.
-4. **Retry Limit Exceeded:** More than 3 conflict-resolution retries occurred without freezing the PR and updating process; safe ceiling should have stopped at retry 1 for conflict resolution per learned rule proj-2f6ce721.
+## 1. Tujuan
+Menghentikan loop retry PR `feat(proj-1add1ead): agy remote` dan mencegah kebuntuan serupa dengan:
+- verifikasi konflik objektif lokal,
+- handoff push transparan lewat satu living document,
+- gate prepublish_scan pasca-push,
+- penghentian operasi sandbox saat human mengambil alih push.
 
-## 2. New Team SOPs (Concrete Rules)
+## 2. Akar Masalah
+- Menyimpulkan konflik dari banner GitHub tanpa verifikasi lokal (melanggar SOP-1).
+- Commit lokal belum ter-push; branch tertinggal, bukan konflik nyata.
+- Handoff push tanpa SHA lokal vs remote; ahead/behind tidak terlihat.
+- Dokumen handoff/review baru setiap iterasi menumpuk untracked file dan berisiko konflik working tree.
+- Tidak ada gate `prepublish_scan.py` pasca-push sebelum merge publik.
+- Human telah memutuskan mengambil alih commit/push; tim masih mencoba operasi git/gh di sandbox.
 
-### SOP-1: Sandbox Role Command Allowlist
-- **Architect:** Allowed `git status`, `git diff --name-only`, `git diff --check`, `git rev-parse`, `read_file`. Forbidden: `gh`, `python3`, shell redirection operators (`>`, `>>`, `|`, `&&`), and any command containing `>>` even inside regex/string.
-- **QA-Tester:** Allowed `python3 -m unittest discover -s tests -v`. May also run static contract suites.
-- **DevOps:** Allowed `git add`, `git commit`, `git push` (non-force), `git rev-parse`, `git merge-tree`. May run `gh` only if project has granted explicit permission; otherwise use SOP-3 local mergeable evidence.
-- **No role may impersonate another role's commands.** If a command returns exit 126, stop immediately and record in DEPLOYMENT_LOG; do not retry with the same role.
+## 3. Aturan SOP Baru
 
-### SOP-2: One-Shot Push Evidence Protocol (DevOps)
-1. Run exactly:
-   - `git status --porcelain`
-   - `git add -A`
-   - `git commit -m "fix(proj-1add1ead): resolve conflict for merge safety"`
-   - `git push origin feat/agy-remote-1add1ead` (NO `--force`)
-2. After each command, DevOps reports its exit code in `docs/devops/DEPLOYMENT_LOG.md` **per step** (e.g., `git add` exit=0, `git commit` exit=0, `git push` exit=...).
-3. If `git push` exits with 0, capture `git rev-parse HEAD` and mark `PUSH_OK`.
-4. If `git push` is denied (exit 126/128) or network/remote blocked, record `MANUAL_PUSH_NEEDED` in `docs/devops/MANUAL_PUSH_HANDOFF_2f6ce721.md` with the exact exit code. Do NOT ask "should I push?" again; proceed to SOP-3.
+### SOP-0: Human Takeover Gate (semua role)
+Jika human menyatakan akan commit/push sendiri:
+1. PM mencatat status `HUMAN_TAKEOVER` dan menutup task retry/conflict resolution.
+2. Semua role dilarang menjalankan `git push`, `gh pr`, atau operator shell di sandbox terkait PR ini sampai human memberikan bukti push.
+3. Bukti push human wajib berupa: SHA lokal, SHA remote, ahead/behind count, exit code (atau tautan GitHub yang menunjukkan mergeable=CLEAN).
+4. Tim menunggu bukti tersebut sebelum melanjutkan review/QA; tidak ada PR baru sampai evidence masuk.
 
-### SOP-3: Mergeable Evidence without `gh` (DevOps + QA)
-1. **Local merge simulation:** DevOps runs `git merge-tree --write-tree origin/main feat/agy-remote-1add1ead` (or `git merge-tree $(git merge-base HEAD origin/main) HEAD origin/main` if --write-tree unsupported). Exit 0 = CLEAN; exit 1 = conflicts.
-2. **Conflict-marker scan:** QA-Tester runs `python3 -m unittest discover -s tests -v` (existing static contract suite includes conflict-marker and CI hygiene checks). Full-suite exit 0 is a necessary condition.
-3. **No `gh` required.** If both evidence items are clean, DevOps/QA create `docs/devops/MERGE_CONFLICT_RESOLUTION_2f6ce721.md` with timestamps and exit codes.
-4. Architect reviews these documents only; architect must not execute `gh` or shell-operator commands.
+### SOP-1: Objective Merge Readiness Gate (DevOps/Architect/PM)
+Sebelum menyimpulkan konflik, jalankan lokal:
+1. `git fetch origin`
+2. `git merge-base --is-ancestor origin/main HEAD` -> catat exit code.
+3. `git merge-tree --write-tree origin/main HEAD` -> catat exit code & pastikan tidak ada section `CONFLICT`.
 
-### SOP-4: Preflight Checklist & Retry Ceiling (All Roles)
-Before any PR is opened or retried:
-- [ ] Conflict-marker scan: full suite `python3 -m unittest discover -s tests -v` exit 0 (QA-Tester, timestamped).
-- [ ] Push evidence: `PUSH_OK` exit 0 with SHA OR approved `MANUAL_PUSH_NEEDED` with exit code (DevOps).
-- [ ] Mergeable evidence: local `git merge-tree` exit 0 (DevOps).
-- [ ] Architect sign-off based solely on QA/DevOps evidence (no independent `gh`).
-- [ ] PM merge signoff only after all above are satisfied.
+Interpretasi:
+- Keduanya exit 0 & tidak ada `CONFLICT` -> branch aman; jika GitHub masih konflik, akar masalahnya adalah commit lokal belum ter-push, bukan konflik nyata.
+- Salah satu exit != 0 atau ada `CONFLICT` -> konflik nyata; lanjut SOP-3.
 
-**Retry ceiling:** conflict-resolution retries > 1 or overall deadlock retries > 3 trigger immediate PR freeze and update of this self-improvement plan. No new PR/Push until checklist signed.
+### SOP-2: Push Handoff Evidence
+Setiap handoff push (termasuk human) wajib mencantumkan:
+- `git rev-parse HEAD`
+- `git rev-parse origin/feat/agy-remote-1add1ead` (setelah fetch)
+- `git rev-list --left-right --count origin/feat/agy-remote-1add1ead...HEAD`
+- exit code push; jika sandbox menolak catat `MANUAL_PUSH_NEEDED` beserta exit code.
+Format satu baris:
+`PUSH_OK|lokal=<sha>|remote=<sha>|ahead=<N>|behind=<M>|exit=0`
+atau `MANUAL_PUSH_NEEDED|...|exit=<n>`
 
-## 3. Role Responsibilities (RACI)
-| Role | Responsible | Accountable | Consulted | Informed |
-|---|---|---|---|---|
-| DevOps | Push sequence, per-step exit codes, merge-tree evidence | PM signoff gate | Architect | QA |
-| QA-Tester | Full unittest suite, conflict-marker scan | QA report truthfulness | DevOps | PM |
-| Architect | Review merge safety docs only; no gh/shell-operator commands | Architectural approval | QA/DevOps | PM |
-| PM | Hold merge signoff until evidence; freeze on retry ceiling | Final merge signoff | Architect/DevOps/QA | All |
+### SOP-3: Freeze PR & Batas Retry (PM)
+- Retry conflict resolution maksimal **1 kali**. Jika gagal atau manual handoff belum selesai setelah 2 percobaan, hentikan pengerjaan fitur, jalankan self-improvement plan, dan jangan izinkan PR baru sampai preflight checklist lengkap.
+- Sign-off merge hanya diberikan bila SOP-1 & SOP-2 terpenuhi, prepublish_scan exit 0, dan QA full-suite exit 0.
 
-## 4. Exit Criteria for This Escalation
-- `docs/devops/DEPLOYMENT_LOG.md` contains per-step push exit codes (including push result).
-- `docs/devops/MERGE_CONFLICT_RESOLUTION_2f6ce721.md` / `MANUAL_PUSH_HANDOFF_2f6ce721.md` updated with merge-tree exit 0.
-- QA Report states full suite exit 0 with timestamp.
-- Architect review R10 (or next) confirms merge safety without violating SOP-1.
-- PM issues `PM_FINAL_SIGNOFF_2f6ce721.md` once all above proven.
+### SOP-4: Sandbox Role Command Allowlist
+- `architect`: hanya review dokumen & approval objektif; dilarang `gh`, `git push`, operator shell `&&`/`|`.
+- `devops`: hanya `git add`, `git commit`, `git fetch`, `git merge-base`, `git merge-tree`, `python3 security/prepublish_scan.py`; dilarang `gh` dan operator shell.
+- `qa-tester`: hanya `python3 -m unittest discover -s tests -v`, `python3 security/prepublish_scan.py`, dan laporan.
+- `pm`: hanya `read_file`, `write_file`, `edit_file`, `ask_peer`; tidak menjalankan command shell.
+
+### SOP-5: Preflight Checklist Tanda Tangan (semua role)
+Sebelum merge:
+- [ ] DevOps/human: `PUSH_OK` atau `MANUAL_PUSH_NEEDED` + evidence SOP-2.
+- [ ] DevOps: SOP-1 exit 0 keduanya.
+- [ ] DevOps/QA: `python3 security/prepublish_scan.py` exit 0 setelah push (gate terakhir sebelum merge publik).
+- [ ] QA: full-suite exit 0.
+- [ ] Architect: review tidak berubah sejak R-final; tahan approval sampai SOP-1 & SOP-2 hijau dan prepublish_scan hijau.
+- [ ] PM: sign-off final hanya setelah semua kotak tercentang.
+
+### SOP-6: Living Handoff Document (semua role, wajib)
+- Satu-satunya dokumen handoff: `docs/devops/MANUAL_PUSH_HANDOFF_2f6ce721.md`.
+- Wajib berisi tabel riwayat: `Tanggal | Pemicu | SOP-1 exit | SOP-2 evidence | Prepublish scan | Keputusan`.
+- Setiap iterasi cukup update/append baris pada living doc; **dilarang** membuat file `R10/R11` atau dokumen review baru.
+- File lama dianggap snapshot usang; semua rujukan wajib menunjuk living doc.
+
+### SOP-7: Prepublish Scan Gate (pasca-push)
+- Setelah terbukti `PUSH_OK` atau `MANUAL_PUSH_NEEDED` dengan evidence lengkap, jalankan `python3 security/prepublish_scan.py`.
+- Exit 0 wajib sebelum Architect memberikan approval merge publik.
+- Jika non-zero, tahan merge sampai diperbaiki; jangan andalkan commit lokal yang belum ter-scan.
+
+## 4. Perubahan Alur setelah Keputusan Human
+- Human mengambil alih commit & push sebagai penyelesaian sementara.
+- Tim tidak lagi mencoba push/PR di sandbox untuk PR ini.
+- Perbaikan flow sistem oleh human akan menghapus keterbatasan sandbox git/gh di masa depan; sampai saat itu sandbox dianggap hanya verifikasi lokal/read-only + prepublish_scan.
+
+## 5. Bukti & Referensi
+- Living doc: `docs/devops/MANUAL_PUSH_HANDOFF_2f6ce721.md` (tabel riwayat, satu-satunya sumber handoff)
+- `docs/devops/DEPLOYMENT_LOG.md`
+- `security/prepublish_scan.py`
+- `docs/review/PM_FINAL_SIGNOFF_CI_PUBLISH.md`
+- `docs/SELF_IMPROVEMENT_PLAN.md` (living document ini)
