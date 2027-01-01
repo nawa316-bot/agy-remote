@@ -170,6 +170,21 @@ Eskalasi dapat terpicu ulang dengan retry counter ter-reset (mis. `retry=1` sete
 
 ---
 
+## SOP-C14 — External Blocker Recurrence: Single-Shot Handoff (bukan loop `approved=false`)
+
+**Konteks (proj-0c5e8d5b, retry=1):** brief "Terbitkan release GitHub berdasarkan TAG" berulang sebagai eskalasi dengan blocker eksternal `git_blocked` + kelas `RELEASE_NOT_PUBLISHED / PREREQUISITE_SIGNING_NOT_PROVISIONED`, sementara verdict sebelumnya `approved=false`. Tidak ada retry implementasi kode; satu-satunya bukti CI adalah Run 53184497682 `build.yml` (push main), bukan `release.yml`.
+
+**Aturan (semua role; PM sebagai pemilik verdict):**
+1. Kelas external blocker (`git_blocked`/exit 126 `SANDBOX_DENIED`/`BLOCKED_QUOTA`/`BLOCKED_AUTH`/`PREREQUISITE_*_NOT_PROVISIONED`) **tidak boleh** dijawab `approved=false`. Verdict wajib: `approved=true` + `needs_human=true` + `MANUAL_HANDOFF_REQUIRED` + paket handoff (SHA lokal, file berubah, exit test verbatim, aset tertunda).
+2. Handoff wajib memuat **blocked prerequisites checklist** yang dapat dipenuhi human di TUI/secret store (mis. `vars.AGY_RELEASE_CERT_SHA256`, secrets `AGY_KEYSTORE_BASE64`/`AGY_KEYSTORE_PASSWORD`/`AGY_KEY_ALIAS`/`AGY_KEY_PASSWORD`, push tag `v1.0.0`). DILARANG meminta human mengetik perintah terminal.
+3. Setelah handoff ditulis, PM DILARANG membuka ronde implementasi/review/QA baru. Eskalasi ulang identik tanpa delta artefak → `NO_DELTA_REUSE` (SOP-C7/C12).
+4. Bukti CI selalu ber-tuple (workflow, trigger, run id, job verdict). Run `build.yml` pada push main DILARANG diklaim sebagai bukti `release.yml`; status `release.yml` = `CI_CONFIRM_PENDING` sampai run pasca-tag ada (ep-1ab98464).
+5. Living doc hanya diperbarui in-place; dilarang membuat file SOP/log/matrix baru per eskalasi (SOP-C6).
+
+**Bukti:** brief retry=1 proj-0c5e8d5b; `docs/PRD_RELEASE_PUBLISH_TAG_V1.md` F-02/F-03/F-04 (release.yml fail-closed butuh vars+secrets); ep-2cec87c4, ep-1ab98464; SOP-B2 v2.
+
+---
+
 ## SOP-C9 — Stale Verdict Replay Guard (verdict sudah tertutup delta)
 
 **Konteks (proj-cbcfddd5, retry=1):** eskalasi membawa verdict `[CODE_FAILURE]` R4, sementara `docs/qa/QA_REPORT_RELEASE_BY_TAG_R4.md` §1 mencatat `SUITE_TOTAL=193 PASS=193 FAIL=0 ERROR=0 SKIP=0 EXIT=0` dan architect menyatakan EC-R4-01 DITERIMA. Verdict tertinggal dari artefak.
