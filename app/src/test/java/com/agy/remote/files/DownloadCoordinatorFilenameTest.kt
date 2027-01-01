@@ -8,7 +8,7 @@ class DownloadCoordinatorFilenameTest {
 
     @Test
     fun dotOnlyCandidatesUseFallback() {
-        assertEquals("download", DownloadCoordinator.sanitizeFilename(null, "https://antigravity.google.com/..."))
+        assertEquals("download", DownloadCoordinator.sanitizeFilename(null, "https://antigravity.google.com/"))
         assertEquals("download", DownloadCoordinator.sanitizeFilename("attachment; filename=.", "https://antigravity.google.com/"))
         assertEquals("download", DownloadCoordinator.sanitizeFilename("attachment; filename=..", "https://antigravity.google.com/"))
         assertEquals("download", DownloadCoordinator.sanitizeFilename("attachment; filename=...", "https://antigravity.google.com/"))
@@ -28,7 +28,8 @@ class DownloadCoordinatorFilenameTest {
 
     @Test
     fun filenameLengthIsBounded() {
-        val result = DownloadCoordinator.sanitizeFilename("attachment; filename=${'a'.repeat(300)}.txt", null)
+        // CI fix proj-ea77bbf4: literal Char 'a' has no repeat(Int); must use String "a".
+        val result = DownloadCoordinator.sanitizeFilename("attachment; filename=${"a".repeat(300)}.txt", null)
         assertTrue(result.length <= DownloadCoordinator.MAX_FILENAME_LENGTH)
         assertTrue(result.endsWith(".txt"))
     }
