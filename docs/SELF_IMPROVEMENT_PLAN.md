@@ -14,6 +14,7 @@ Menghilangkan loop retry pada PR `feat(proj-1add1ead): agy remote` dan mencegah 
 5. Why: tidak ada batas retry dan tidak ada aturan sanitasi flag terlarang pada dokumen handoff.
 
 Sandbox juga memblokir `git push`/`gh pr create`, sehingga handoff manual menjadi titik rawan inkonsistensi.
+Selain itu, sandbox menolak `python3 -m unittest discover -s tests` dari role `architect` (exit 126 SANDBOX_DENIED), membuktikan pentingnya pemetaan role-tool yang eksplisit.
 
 ## 3. Perbaikan Proses Konkret
 
@@ -50,10 +51,17 @@ Checklist minimal sebelum menyetujui:
 - Tidak ada secret / forbidden flags di dokumen handoff
 - Full suite exit 0, conflict scan 0 temuan
 
+### 3.6 Sandbox Role Permission Gate (No Cross-Role Tool Invocation)
+- `python3 -m unittest discover -s tests` HANYA boleh dieksekusi oleh role yang diizinkan sandbox (saat ini qa-tester; bukan architect/PM/devops/security-engineer jika tidak diizinkan).
+- Architect/PM wajib menyerahkan eksekusi test ke qa-tester melalui `ask_peer` atau handoff tertulis; dilarang mencoba `run_command` python3 dari role yang tidak diizinkan.
+- Setiap percobaan `run_command` yang ditolak sandbox (exit 126 SANDBOX_DENIED) dianggap retry yang tidak produktif dan masuk hitungan batas retry.
+- Sebelum mengklaim PASS, qa-tester menjalankan full-suite di branch yang sudah lolos preflight dan mencatat exit code + jumlah test.
+
 ## 4. Indikator Keberhasilan / DoD
 - PR baru dibuka hanya setelah preflight lulus.
 - Tidak ada retry > 1 pada konflik merge berikutnya.
 - QA report mencatat jumlah test aktual dan conflict scan.
+- Tidak ada command `run_command python3` yang dieksekusi dari role `architect`/`pm`; semua eksekusi test dilakukan oleh `qa-tester`.
 - `docs/devops/*.md` tidak memuat literal flag terlarang.
 - Setiap handoff manual berisi perintah non-force dan status environment yang jelas.
 
@@ -63,3 +71,4 @@ Checklist minimal sebelum menyetujui:
 - `docs/qa/QA_REPORT_MERGE_CONFLICT_2f6ce721.md`
 - `docs/review/ARCHITECT_REVIEW_MERGE_SAFETY_2f6ce721_R6_FINAL.md`
 - Riwayat eskalsi retry: `retry > 3`, PR `feat(proj-1add1ead): agy remote`.
+- Output sandbox terbaru: `python3 -m unittest discover -s tests` exit 126: SANDBOX_DENIED: Binary 'python3' is not allowed for role 'architect'.
