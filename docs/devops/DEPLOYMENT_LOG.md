@@ -123,6 +123,14 @@ Production release (`publish` job) **MUST NOT** be approved until QA/operator re
 |---|---|---|---|---|---|
 | `v1.0.0` | `1.0.0` | `1` | _PENDING (CI `assemble-release`)_ | _PENDING (`apksigner`)_ | _PENDING (Human Approval Gate #2)_ |
 
+### 3.1 Merge-Safety Resolution — PR `feat(proj-1add1ead): agy remote` (proj-2f6ce721)
+
+- **EXECUTED (exit=0):** rewrite riwayat branch selesai; `git merge-base main HEAD` = tip `main` (`0187213...`), riwayat linear, tidak ada unrelated histories. `git merge-base --is-ancestor origin/feat/agy-remote-1add1ead HEAD` exit=0 sehingga push bersifat fast-forward (tanpa `--force`).
+- **EXECUTED (exit=0):** `python3 -m unittest discover -s tests` -> **110 tests OK** (0.974s).
+- **EXECUTED (exit=0):** `python3 security/prepublish_scan.py` -> `SECRET/HYGIENE FINDINGS: none`, `tracked_sandbox_logs=0`, `history_sandbox_logs_entries=0`, `suppressed_fixture_matches=1` (fixture sah di `BookmarkUrlValidatorTest.kt:59`).
+- **AUTOMATED_BY_GITFLOW:** commit & push final branch serta update PR ditangani `orchestrator/gitflow.py`; artefak baru `docs/review/ARCHITECT_REVIEW_MERGE_SAFETY_2f6ce721_R3.md` masih untracked dan akan di-commit oleh GitFlow.
+- **MANUAL_HANDOFF_REQUIRED (jika sandbox menolak `git push`):** jalankan `git push origin feat/agy-remote-1add1ead` (fast-forward, tanpa `--force`), lalu QA verifikasi `python3 -m unittest discover -s tests` exit 0 sebelum squash-merge PR. Detail: `docs/devops/HANDOFF_MERGE_SAFETY_2f6ce721.md`.
+
 ---
 
 ## 4. Verification Addendum (proj-80a20403 — Final DevOps Pass)
