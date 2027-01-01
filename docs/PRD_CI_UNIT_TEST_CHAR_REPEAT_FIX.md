@@ -2,7 +2,7 @@
 
 **Versi:** 1.2.0 (REPLANNING setelah QA_REJECTED: tool `check_ci_status` TIDAK tersedia di sandbox sub-agent)
 **Pemilik:** PM (instance=pm)
-**Status:** REPLANNING v1.2.0 — menunggu human approval (perubahan keputusan vs v1.1.0 tercatat di §11)
+**Status:** APPROVED_LOCAL (v1.2.0) — PM sign-off lokal diberikan; publish `MANUAL_HANDOFF_REQUIRED`; konfirmasi CI pasca-push `CI_CONFIRM_PENDING` (lihat `docs/review/PM_FINAL_SIGNOFF_CI_CHAR_REPEAT_FIX.md`)
 **Referensi bukti:** GitHub Actions run `53135950414`, job "JVM Unit Tests" (`164542736795`), head `main @ d63f65d8`.
 Step Android SDK 35, wrapper-validation guard, dan setup Gradle = SUCCESS; step "Run debug unit tests" FAILED.
 
