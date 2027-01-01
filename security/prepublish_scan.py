@@ -168,7 +168,23 @@ def main() -> int:
             n = len(re.findall(r'secrets\.[A-Za-z0-9_]+', txt))
             wf_hits.append(f"{wf.name}:{n}")
     print("workflow_secret_refs=" + (",".join(wf_hits) if wf_hits else "none"))
-    return 1 if findings else 0
+    # History gate (SEC-PUB-01): .sandbox-logs must never appear in ANY commit,
+    # not just the current tree. Fail-closed until history is rewritten (orphan/squash).
+    history_logs = []
+    try:
+        import subprocess
+        hist = subprocess.run(
+            ["git", "log", "--all", "--name-only", "--pretty=format:", "--", ".sandbox-logs"],
+            capture_output=True, text=True, check=False, cwd=str(ROOT)
+        )
+        history_logs = sorted({p.strip() for p in hist.stdout.splitlines() if p.strip()})
+    except Exception as exc:
+        print(f"history_scan_error={exc}")
+        history_logs = ["<history-scan-error>"]
+    print(f"history_sandbox_logs_entries={len(history_logs)}")
+    if history_logs:
+        print("  [HIGH] internal_sandbox_logs present in git history: " + ", ".join(history_logs))
+    return 1 if (findings or history_logs) else 0
 
 
 if __name__ == "__main__":

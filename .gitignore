@@ -14,13 +14,9 @@ security/internal_logs/
 *.key
 *.ppk
 id_rsa*
-id_dsa*
-id_ecdsa*
-id_ed25519*
 local.properties
-keystore.properties
-credentials.json
 
-# Local IDE / OS noise
-.idea/
-.DS_Store
+# Build outputs
+build/
+.gradle/
+app/build/
