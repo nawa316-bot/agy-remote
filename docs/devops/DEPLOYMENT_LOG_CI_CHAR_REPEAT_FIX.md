@@ -54,7 +54,7 @@ Tidak ditemukan pola `Char` + method `CharSequence` lain pada scan cepat `app/sr
 - [x] Static scan `python3 security/prepublish_scan.py` -> exit=0: `tracked_files=208 untracked_files=5`, `SECRET/HYGIENE FINDINGS: none`, `tracked_sandbox_logs=0`, `workflow_secret_refs=release.yml:7`, 1 suppressed fixture (BookmarkUrlValidatorTest.kt:59)
 - [x] Scan `grep '.repeat('` di `app/src`: 0 sisa pola Char-literal selain yang sudah diperbaiki; guard `tests/test_kotlin_literal_repeat_contract.py` mengunci regresi
 - [x] Guard lama duplikat `tests/test_kotlin_char_repeat_guard.py` dihapus (tidak ada di repo setelah penghapusan; `grep` = NO_MATCHES)
-- [x] T5 commit lokal — DONE: `a346092b66f0b22a54c1b74041eedd1abcbebac4` (fix test + guard), HEAD `89f1d26f94d7e5821b7947df3b35d65a373240d0` (QA close-out); **publish/PR = MANUAL_HANDOFF_REQUIRED (orkestrator, tanpa push dari sub-agent)**
+- [x] T5 commit lokal — DONE: `a346092b66f0b22a54c1b74041eedd1abcbebac4` (fix test + guard), `89f1d26` (QA close-out), HEAD `58c8ce8` (finalisasi log DevOps); **publish/PR = MANUAL_HANDOFF_REQUIRED (orkestrator, tanpa push dari sub-agent)**
 - [ ] T6 run CI baru hijau — PENDING (verifikasi via `/ci` atau `tim-dev --ci-status` setelah push orkestrator)
 
 ## 6. Commit Lokal & Handoff
@@ -63,7 +63,7 @@ Tidak ditemukan pola `Char` + method `CharSequence` lain pada scan cepat `app/sr
 |------|-------|
 | Branch kerja | `feat/agy-remote-ea77bbf4` |
 | Commit perbaikan | `a346092b66f0b22a54c1b74041eedd1abcbebac4` — `fix(test): use String literal for repeat(300) in DownloadCoordinatorFilenameTest + add kotlin literal repeat contract guard (proj-ea77bbf4)` (6 files changed, 360 insertions, 2 deletions) |
-| HEAD saat ini | `89f1d26f94d7e5821b7947df3b35d65a373240d0` — `test(qa): close pending items in QA report + traceability for char literal repeat guard (proj-ea77bbf4)` |
+| HEAD saat ini | `58c8ce8` — `docs(devops): finalize DEPLOYMENT_LOG_CI_CHAR_REPEAT_FIX with local commit hash, sandbox limits, and MANUAL_HANDOFF_REQUIRED (proj-ea77bbf4)` (induk: `89f1d26` QA close-out) |
 | Push/PR | **TIDAK dilakukan** (sandbox sub-agent memblokir `git push`/`gh`; kebijakan orkestrator) |
 | Status handoff | **MANUAL_HANDOFF_REQUIRED** — orkestrator menjalankan pre-push check + konfirmasi human lalu push/PR |
 
