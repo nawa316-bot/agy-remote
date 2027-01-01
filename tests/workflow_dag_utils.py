@@ -215,6 +215,280 @@ def parse_workflow_text(text: str) -> dict[str, Any]:
     return data
 
 
+# ---------------------------------------------------------------------------
+# T-R2-05 static contract guards (pure stdlib, structured-dict based).
+# Duplicate YAML key memakai raw-text scanner karena PyYAML SafeLoader maupun
+# parser stdlib di atas sama-sama last-wins (blind spot teruji di test QA).
+# ---------------------------------------------------------------------------
+
+_DUP_KEY_RE = re.compile(
+    r"^(?:\"(?P<dq>[^\"]+)\"|'(?P<sq>[^']+)'|(?P<bare>[A-Za-z0-9_.\-/]+))"
+    r"\s*:(?:\s+(?P<rest>.*))?$"
+)
+_DUP_BLOCK_SCALAR_RE = re.compile(r":\s*[|>][+-]?\s*(?:#.*)?$")
+
+
+def find_duplicate_keys(text: str) -> list[str]:
+    """Deteksi kunci YAML ganda per mapping scope (bukan per file)."""
+    findings: list[str] = []
+    contexts: list[dict[str, Any]] = []
+    in_block = False
+    block_indent = -1
+
+    for line_no, raw in enumerate(text.splitlines(), start=1):
+        if not raw.strip():
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        stripped = raw.strip()
+        if in_block:
+            if indent > block_indent:
+                continue
+            in_block = False
+            block_indent = -1
+        if stripped.startswith("#"):
+            continue
+
+        force_new = False
+        content = stripped
+        if content == "-" or content.startswith("- "):
+            rest_item = content[2:].strip() if content.startswith("- ") else ""
+            if not _DUP_KEY_RE.match(rest_item):
+                continue
+            content = rest_item
+            force_new = True
+        eff_indent = indent + 2 if force_new else indent
+
+        while contexts and contexts[-1]["indent"] > eff_indent:
+            contexts.pop()
+        if contexts and contexts[-1]["indent"] == eff_indent and not force_new:
+            ctx = contexts[-1]
+        else:
+            parent = None
+            for cand in reversed(contexts):
+                if cand["indent"] < eff_indent and cand.get("last_key"):
+                    parent = cand
+                    break
+            if parent is None:
+                label = ""
+            elif parent["label"]:
+                label = parent["label"] + "." + parent["last_key"]
+            else:
+                label = parent["last_key"]
+            ctx = {"indent": eff_indent, "keys": set(), "first_lines": {}, "label": label, "last_key": None}
+            contexts.append(ctx)
+
+        match = _DUP_KEY_RE.match(content)
+        if not match:
+            continue
+        key = match.group("dq") or match.group("sq") or match.group("bare")
+        rest = match.group("rest")
+        if key in ctx["keys"]:
+            findings.append(
+                "duplicate key '%s' pada mapping '%s' (baris %d; pertama baris %s)"
+                % (key, ctx["label"] or "<root>", line_no, ctx["first_lines"].get(key))
+            )
+        else:
+            ctx["keys"].add(key)
+            ctx["first_lines"][key] = line_no
+        ctx["last_key"] = key
+        if rest is not None and _DUP_BLOCK_SCALAR_RE.search(content):
+            in_block = True
+            block_indent = indent
+    return findings
+
+
+def _needs_as_list(raw_needs: Any) -> list[Any] | None:
+    if raw_needs is None:
+        return []
+    if isinstance(raw_needs, str):
+        return [raw_needs]
+    if isinstance(raw_needs, (list, tuple)):
+        return list(raw_needs)
+    return None
+
+
+def duplicate_needs_violations(workflow: dict[str, Any]) -> list[str]:
+    """Tolak entri duplikat di dalam `needs` (string atau list) tiap job."""
+    violations: list[str] = []
+    jobs = workflow.get("jobs") or {}
+    if not isinstance(jobs, dict):
+        return ["jobs harus berupa mapping"]
+    for job_id, job in jobs.items():
+        if not isinstance(job, dict) or "needs" not in job:
+            continue
+        items = _needs_as_list(job.get("needs"))
+        if items is None:
+            violations.append(f"job '{job_id}' needs bertipe tidak valid: {type(job.get('needs')).__name__}")
+            continue
+        seen: set[str] = set()
+        for item in items:
+            name = str(item)
+            if name in seen:
+                violations.append(f"job '{job_id}' duplicate needs entry: '{name}'")
+            seen.add(name)
+    return violations
+
+
+_GH_EXPR_RE = re.compile(r"\$\{\{.*?\}\}", re.DOTALL)
+_SINGLE_QUOTE_RE = re.compile(r"'[^']*'")
+_ESCAPED_DOLLAR_RE = re.compile(r"\\\$")
+_SHELL_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
+_ASSIGN_RE = re.compile(
+    r"(?:^|[\s;|&(])(?:export\s+|local\s+|readonly\s+|declare\s+(?:-\w+\s+)*)?([A-Za-z_][A-Za-z0-9_]*)=",
+    re.MULTILINE,
+)
+_FOR_RE = re.compile(r"\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\b")
+_GITHUB_ENV_KV_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=")
+
+_DEFAULT_SHELL_ENV = frozenset({
+    "HOME", "PATH", "PWD", "OLDPWD", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL",
+    "LC_CTYPE", "TERM", "TMP", "TMPDIR", "TEMP", "CI", "JAVA_HOME", "GRADLE_HOME",
+    "ANDROID_HOME", "ANDROID_SDK_ROOT", "ANDROID_NDK_HOME", "SDKMAN_DIR", "BASH",
+    "BASH_VERSION", "EUID", "UID", "PPID", "IFS", "OPTARG", "OPTIND", "RANDOM",
+    "SECONDS", "LINENO", "HOSTNAME", "HOSTTYPE", "OSTYPE", "MACHTYPE", "SHELLOPTS",
+    "BASHOPTS", "SUDO_USER", "GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY",
+    "GITHUB_WORKSPACE", "GITHUB_SHA", "GITHUB_REF", "GITHUB_REF_NAME", "GITHUB_EVENT_NAME",
+})
+
+
+def shell_vars_in_script(script: str) -> set[str]:
+    """Variabel shell $VAR / ${VAR} yang benar-benar diekspansi bash."""
+    cleaned = _GH_EXPR_RE.sub(" ", script)
+    cleaned = _ESCAPED_DOLLAR_RE.sub(" ", cleaned)
+    cleaned = _SINGLE_QUOTE_RE.sub(" ", cleaned)
+    found: set[str] = set()
+    for m in _SHELL_VAR_RE.finditer(cleaned):
+        found.add(m.group(1) or m.group(2))
+    return found
+
+
+def assigned_vars_in_script(script: str) -> set[str]:
+    assigned = {m.group(1) for m in _ASSIGN_RE.finditer(script)}
+    assigned.update(m.group(1) for m in _FOR_RE.finditer(script))
+    return assigned
+
+
+def github_env_exports(script: str) -> set[str]:
+    exported: set[str] = set()
+    for line in script.splitlines():
+        if "GITHUB_ENV" in line:
+            exported.update(m.group(1) for m in _GITHUB_ENV_KV_RE.finditer(line))
+    return exported
+
+
+def step_env_allowed_vars(workflow: dict[str, Any], job: dict[str, Any], step: dict[str, Any], propagated: set[str]) -> set[str]:
+    wf_env = workflow.get("env") if isinstance(workflow.get("env"), dict) else {}
+    job_env = job.get("env") if isinstance(job.get("env"), dict) else {}
+    step_env = step.get("env") if isinstance(step.get("env"), dict) else {}
+    run = step.get("run") if isinstance(step.get("run"), str) else ""
+    return (
+        {str(k) for k in wf_env.keys()}
+        | {str(k) for k in job_env.keys()}
+        | {str(k) for k in step_env.keys()}
+        | set(propagated)
+        | assigned_vars_in_script(run)
+        | _DEFAULT_SHELL_ENV
+    )
+
+
+def run_step_env_parity_violations(workflow: dict[str, Any]) -> list[str]:
+    """Setiap $VAR di run: wajib ada di workflow/job/step env, GITHUB_ENV job tsb, atau assignment script."""
+    violations: list[str] = []
+    jobs = workflow.get("jobs") or {}
+    if not isinstance(jobs, dict):
+        return ["jobs harus berupa mapping"]
+    for job_id, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        propagated: set[str] = set()
+        steps = job.get("steps") or []
+        if not isinstance(steps, list):
+            continue
+        for idx, step in enumerate(steps):
+            if not isinstance(step, dict):
+                continue
+            run = step.get("run")
+            if not isinstance(run, str) or not run.strip():
+                continue
+            allowed = step_env_allowed_vars(workflow, job, step, propagated)
+            used = shell_vars_in_script(run)
+            missing = sorted(
+                v for v in used
+                if v not in allowed and not v.startswith(("GITHUB_", "RUNNER_"))
+            )
+            label = step.get("id") or step.get("name") or f"index-{idx}"
+            for var in missing:
+                violations.append(f"job '{job_id}' step '{label}' memakai ${var} tanpa env/assignment/GITHUB_ENV")
+            propagated.update(github_env_exports(run))
+    return violations
+
+
+def extract_resolve_release_invocations(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Ekstrak setiap invokasi resolve_release.py beserta himpunan flag `--...`-nya."""
+    invocations: list[dict[str, Any]] = []
+    jobs = workflow.get("jobs") or {}
+    if not isinstance(jobs, dict):
+        return invocations
+    for job_id, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        steps = job.get("steps") or []
+        if not isinstance(steps, list):
+            continue
+        for idx, step in enumerate(steps):
+            if not isinstance(step, dict):
+                continue
+            run = step.get("run")
+            if not isinstance(run, str) or "resolve_release.py" not in run:
+                continue
+            joined = run.replace("\\\r\n", " ").replace("\\\n", " ")
+            for line in joined.splitlines():
+                if line.strip().startswith("#") or "resolve_release.py" not in line:
+                    continue
+                code = re.sub(r"\s+#.*$", "", line)
+                for m in re.finditer(r"resolve_release\.py", code):
+                    tail = code[m.end():]
+                    stop = len(tail)
+                    for sep in ("&&", "||", ";", "|", ">>", "<"):
+                        pos = tail.find(sep)
+                        if pos != -1:
+                            stop = min(stop, pos)
+                    segment = tail[:stop]
+                    flags = sorted(set(re.findall(r"--[A-Za-z0-9][A-Za-z0-9-]*", segment)))
+                    invocations.append({
+                        "job": str(job_id),
+                        "step": str(step.get("id") or step.get("name") or idx),
+                        "flags": flags,
+                        "line": line.strip(),
+                    })
+    return invocations
+
+
+def resolve_release_flag_parity_violations(
+    workflow: dict[str, Any],
+    required_flags: tuple[str, ...] = ("--auto-allocate",),
+    enforce_identical_set: bool = True,
+) -> list[str]:
+    """R-A6 / D-08: flag wajib ada di semua invokasi dan himpunan flag identik."""
+    invocations = extract_resolve_release_invocations(workflow)
+    if not invocations:
+        return ["tidak ada invokasi resolve_release.py ditemukan"]
+    violations: list[str] = []
+    for inv in invocations:
+        for req in required_flags:
+            if req not in inv["flags"]:
+                violations.append(f"{inv['job']}/{inv['step']} kehilangan flag wajib {req}: {inv['line']}")
+    if enforce_identical_set:
+        first_flags = invocations[0]["flags"]
+        first_set = set(first_flags)
+        for inv in invocations[1:]:
+            if set(inv["flags"]) != first_set:
+                violations.append(
+                    f"flag set tidak identik (R-A6): {inv['job']}/{inv['step']} {inv['flags']} != {first_flags}"
+                )
+    return violations
+
+
 def load_workflow(path: str | Path) -> dict[str, Any]:
     """Load and parse a GitHub Actions workflow file."""
     wf_path = Path(path)

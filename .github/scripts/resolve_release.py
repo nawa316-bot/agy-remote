@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Release version resolver and fail-closed APK metadata verifier for AGY Remote.
 
-Implements ADR-006 §4 (Android Version Parity Gate) using Python 3 stdlib only:
+Implements ADR-006 §4 (Android Version Parity Gate) and ADR-006 Addendum A
+(deterministic versionCode allocation) using Python 3 stdlib only:
   - Strict SemVer tag parsing: ^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$
   - Monotonic versionCode lookup from .github/release-versions.json
+  - Optional deterministic allocation (--auto-allocate) when a tag is not reserved yet
   - Fail-closed validation of AGP output-metadata.json
+
+CLI INVARIANT (flag parity, ADR-006 Addendum A R-A6): every invocation of this
+script inside .github/workflows/*.yml MUST pass the identical flag set
+(--tag ... --auto-allocate). Reserved entries always win over allocation.
 """
 
 from __future__ import annotations
@@ -19,6 +25,9 @@ from pathlib import Path
 SEMVER_TAG_RE = re.compile(r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 MAX_PLAY_VERSION_CODE = 2_100_000_000
 DEFAULT_MANIFEST = Path(__file__).resolve().parent.parent / "release-versions.json"
+
+VERSION_CODE_SOURCE_RESERVED = "reserved"
+VERSION_CODE_SOURCE_ALLOCATED = "auto-allocated"
 
 
 class ReleaseResolutionError(ValueError):
@@ -48,10 +57,7 @@ def load_version_manifest(manifest_path: Path) -> dict:
     return data
 
 
-def resolve_release(tag: str, manifest_path: Path = DEFAULT_MANIFEST) -> dict[str, object]:
-    version_name = parse_release_tag(tag)
-    manifest = load_version_manifest(manifest_path)
-
+def _validate_manifest(manifest: dict) -> dict:
     app_id = manifest.get("applicationId")
     if not isinstance(app_id, str) or not app_id.strip():
         raise ReleaseResolutionError("Manifest missing non-empty 'applicationId'.")
@@ -78,13 +84,6 @@ def resolve_release(tag: str, manifest_path: Path = DEFAULT_MANIFEST) -> dict[st
     if not isinstance(releases, dict):
         raise ReleaseResolutionError("Manifest 'releases' must be a JSON object mapping tag -> versionCode.")
 
-    if tag not in releases:
-        raise ReleaseResolutionError(
-            f"Release tag '{tag}' is not reserved in {manifest_path.name}. "
-            "Reserve a unique monotonic versionCode in a reviewed PR before tagging."
-        )
-
-    # Ensure all reserved versionCodes are unique positive integers (prevents reuse across tags).
     seen_codes: dict[int, str] = {}
     for reserved_tag, reserved_code in releases.items():
         if isinstance(reserved_code, bool) or not isinstance(reserved_code, int) or reserved_code < 1:
@@ -93,30 +92,87 @@ def resolve_release(tag: str, manifest_path: Path = DEFAULT_MANIFEST) -> dict[st
             )
         if reserved_code in seen_codes:
             raise ReleaseResolutionError(
-                f"Duplicate versionCode {reserved_code} reserved for '{seen_codes[reserved_tag]}' and '{reserved_tag}'."
+                f"Duplicate versionCode {reserved_code} reserved for "
+                f"'{seen_codes[reserved_code]}' and '{reserved_tag}'."
             )
         seen_codes[reserved_code] = reserved_tag
 
-    version_code = releases[tag]
-    if version_code < baseline:
+    return {
+        "applicationId": app_id,
+        "baselineVersionCode": baseline,
+        "lastDistributedVersionCode": last_distributed,
+        "maxVersionCode": max_code,
+        "releases": releases,
+    }
+
+
+def allocate_version_code(manifest: dict) -> int:
+    """Deterministically allocate the next free versionCode.
+
+    Rule: max(lastDistributedVersionCode, every reserved versionCode) + 1.
+    Fail-closed when the result leaves the [baseline, maxVersionCode] window.
+    """
+    normalized = _validate_manifest(manifest)
+    highest = max(
+        [normalized["lastDistributedVersionCode"]] + list(normalized["releases"].values())
+    )
+    candidate = highest + 1
+    if candidate < normalized["baselineVersionCode"]:
+        candidate = normalized["baselineVersionCode"]
+    if candidate > normalized["maxVersionCode"]:
         raise ReleaseResolutionError(
-            f"Allocated versionCode {version_code} for '{tag}' is below baselineVersionCode {baseline}."
+            f"Cannot allocate versionCode: next candidate {candidate} exceeds "
+            f"maxVersionCode {normalized['maxVersionCode']}."
         )
-    if version_code <= last_distributed:
+    if candidate in normalized["releases"].values():
+        raise ReleaseResolutionError(
+            f"Allocation collision: versionCode {candidate} is already reserved."
+        )
+    return candidate
+
+
+def resolve_release(
+    tag: str,
+    manifest_path: Path = DEFAULT_MANIFEST,
+    auto_allocate: bool = False,
+) -> dict[str, object]:
+    version_name = parse_release_tag(tag)
+    manifest = _validate_manifest(load_version_manifest(manifest_path))
+
+    if tag in manifest["releases"]:
+        version_code = manifest["releases"][tag]
+        source = VERSION_CODE_SOURCE_RESERVED
+    elif auto_allocate:
+        version_code = allocate_version_code(manifest)
+        source = VERSION_CODE_SOURCE_ALLOCATED
+    else:
+        raise ReleaseResolutionError(
+            f"Release tag '{tag}' is not reserved in {manifest_path.name}. "
+            "Reserve a unique monotonic versionCode in a reviewed PR before tagging, "
+            "or re-run with --auto-allocate."
+        )
+
+    if version_code < manifest["baselineVersionCode"]:
+        raise ReleaseResolutionError(
+            f"Allocated versionCode {version_code} for '{tag}' is below "
+            f"baselineVersionCode {manifest['baselineVersionCode']}."
+        )
+    if version_code <= manifest["lastDistributedVersionCode"]:
         raise ReleaseResolutionError(
             f"Allocated versionCode {version_code} for '{tag}' is not strictly greater than "
-            f"lastDistributedVersionCode {last_distributed}."
+            f"lastDistributedVersionCode {manifest['lastDistributedVersionCode']}."
         )
-    if version_code > max_code:
+    if version_code > manifest["maxVersionCode"]:
         raise ReleaseResolutionError(
-            f"Allocated versionCode {version_code} exceeds maxVersionCode {max_code}."
+            f"Allocated versionCode {version_code} exceeds maxVersionCode {manifest['maxVersionCode']}."
         )
 
     return {
         "tag": tag,
-        "application_id": app_id,
+        "application_id": manifest["applicationId"],
         "version_name": version_name,
         "version_code": version_code,
+        "version_code_source": source,
     }
 
 
@@ -196,6 +252,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to release-versions.json",
     )
     parser.add_argument(
+        "--auto-allocate",
+        action="store_true",
+        help="Allocate the next free versionCode when the tag is not reserved yet "
+             "(reserved entries always take priority).",
+    )
+    parser.add_argument(
         "--verify-metadata",
         type=Path,
         default=None,
@@ -209,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        resolved = resolve_release(args.tag, args.manifest)
+        resolved = resolve_release(args.tag, args.manifest, auto_allocate=args.auto_allocate)
         if args.verify_metadata is not None:
             verified = verify_output_metadata(
                 args.verify_metadata,

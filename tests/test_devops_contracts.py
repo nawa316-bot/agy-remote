@@ -195,7 +195,10 @@ def duplicate_step_keys(workflow):
             if not isinstance(step, dict):
                 continue
             uses = step.get("uses")
-            if uses:
+            # actions/upload-artifact@v4 sah dipakai >1x dalam satu job untuk artefak
+            # BERBEDA (agy-remote-r8-mapping internal vs agy-remote-release-candidate).
+            # Kesamaan nama artifact upload dijaga terpisah di kontrak upload.
+            if uses and not str(uses).startswith("actions/upload-artifact@"):
                 if uses in seen_uses:
                     duplicates.append(f"{jid}: duplicate uses {uses}")
                 seen_uses.add(uses)
@@ -380,16 +383,23 @@ class ReleaseWorkflowContractTest(unittest.TestCase):
         # Protected environment for Gate #2 before publish
         publish_job = self.wf["jobs"]["publish"]
         self.assertEqual(publish_job.get("environment"), "production-release")
-        # R8 mapping is staged in the internal candidate artifact, never attached to gh release create.
-        # A single upload root keeps files at the artifact top level (candidate/*.apk after download).
+        # R8 mapping diarsipkan sebagai internal-only artifact terpisah (agy-remote-r8-mapping),
+        # TIDAK digabung ke release-candidate dan TIDAK pernah di-publish (R8 isolation).
         assemble_steps = self.wf["jobs"]["assemble-release"]["steps"]
         uploads = [s for s in assemble_steps if str(s.get("uses", "")).startswith("actions/upload-artifact@")]
-        self.assertEqual(len(uploads), 1)
-        self.assertEqual(uploads[0]["with"]["name"], "agy-remote-release-candidate")
-        self.assertEqual(uploads[0]["with"]["path"], "${{ runner.temp }}/release-candidate/*")
-        self.assertEqual(uploads[0]["with"]["if-no-files-found"], "error")
-        self.assertIn("test -f app/build/outputs/mapping/release/mapping.txt", self.raw)
-        self.assertIn('"${RUNNER_TEMP}/release-candidate/mapping.txt"', self.raw)
+        self.assertEqual(len(uploads), 2, "harus tepat 2 upload step: R8 mapping internal + release candidate")
+        by_name = {u["with"]["name"]: u["with"] for u in uploads}
+        self.assertEqual(
+            set(by_name),
+            {"agy-remote-r8-mapping", "agy-remote-release-candidate"},
+        )
+        self.assertEqual(by_name["agy-remote-r8-mapping"]["path"], "${{ runner.temp }}/r8-mapping/mapping.txt")
+        self.assertEqual(by_name["agy-remote-r8-mapping"]["if-no-files-found"], "error")
+        self.assertEqual(by_name["agy-remote-release-candidate"]["path"], "${{ runner.temp }}/release-candidate/*")
+        self.assertEqual(by_name["agy-remote-release-candidate"]["if-no-files-found"], "error")
+        self.assertIn("Archive R8 mapping as internal-only artifact", self.raw)
+        self.assertIn("app/build/outputs/mapping/release/mapping.txt", self.raw)
+        self.assertNotIn("release-candidate/mapping.txt", self.raw)
         publish_steps_text = json.dumps(publish_job.get("steps", []))
         self.assertNotIn("mapping.txt", publish_steps_text)
         self.assertNotIn("assembleRelease", publish_steps_text)
@@ -423,7 +433,7 @@ class Node24ActionContractTest(unittest.TestCase):
     def test_release_node24_action_parity(self):
         assert_no_legacy_actions(self.release_raw)
         expected = {
-            "actions/checkout@v7": 5,
+            "actions/checkout@v7": 6,
             "actions/setup-java@v6": 4,
             "android-actions/setup-android@v4": 4,
             "gradle/actions/wrapper-validation@v6": 1,

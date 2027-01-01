@@ -1,26 +1,45 @@
-# Acceptance Traceability Matrix — proj-bb10f596 (CI Node 24 Fix)
+# Acceptance Traceability Matrix — agy-remote (proj-cbcfddd5)
 
-| ID | Acceptance Criteria | Bukti Verifikasi | Status |
-|---|---|---|---|
-| AC-01 | Build workflow action parity (5 action target) | grep `uses:` di build.yml; test `test_build_node24_action_parity` (belum tereksekusi penuh pada run terakhir karena suite gagal, namun data grep mendukung) | ✅ Terpenuhi (structural) |
-| AC-02 | Release workflow action parity (5 action target) | grep `uses:` di release.yml; test `test_release_node24_action_parity`; **namun duplicate upload-artifact@v4** | ⚠️ Gagal sebagian |
-| AC-03 | Zero structural & security regression | Tests: `ReleaseWorkflowContractTest`, DAG validation | ❌ Belum diverifikasi lengkap (suite fail) |
-| AC-04 | Static contract tests & negative tests | `test_no_duplicate_steps_in_any_job`, `test_legacy_action_negative_fails_closed`, `test_duplicate_step_detection_negative` | ❌ Gagal (duplicate detected) |
-| AC-05 | Local verification exit 0 | Perintah `python3 -m unittest discover -s tests -v` | ❌ Exit=1 |
-| AC-06 | Deployment log & local commit | `docs/devops/DEPLOYMENT_LOG.md` + commit lokal | ❌ Belum valid (test belum pass) |
-| EC-01 | Sisa legacy action gagal | grep/tests `assert_no_legacy_actions` | ✅ Tidak ditemukan legacy (NO_MATCHES) |
-| EC-02 | Duplikasi step gagal | `test_no_duplicate_steps_in_any_job` | ❌ Gagal: `assemble-release: duplicate uses actions/upload-artifact@v4` |
-| EC-03 | Regresi parameter JDK/Gradle/SDK | Tests di `Node24ActionContractTest` & contract tests | ✅ Tidak ada bukti regresi parameter (berdasarkan grep/structural) |
-| EC-04 | Regresi fail-closed guard/permissions | `ReleaseWorkflowContractTest` | ❌ Belum tereksekusi penuh |
-| EC-05 | Pelanggaran hygiene & push boundary | `test_public_visibility_contracts.py`, status manual handoff | ✅ Tidak ada bukti pelanggaran; push diblokir sandbox |
+**Scope aktif:** Release APK lengkap berdasarkan tag — verifikasi R4 / T-R4-04  
+**Role:** qa-tester | **Verdict:** APPROVED_LOCAL  
+**Living matrix fitur (authoritative):** docs/qa/TRACEABILITY_MATRIX_RELEASE_BY_TAG_R4.md  
+**Laporan QA:** docs/qa/QA_REPORT_RELEASE_BY_TAG_R4.md  
+Cakupan matrix: AC-R4-01, AC-R4-02, AC-R4-03, AC-R4-04, AC-R4-05, AC-R4-06, EC-R4-01, EC-R4-02, EC-R4-03, EC-R4-04, EC-R4-05, EC-R4-06
 
-**Kesimpulan:** AC-04 dan AC-05 tidak terpenuhi, EC-02 gagal; sign-off QA belum dapat diberikan.
+Matrix kanonik ini merupakan indeks scope aktif; rincian bukti dan arsip ronde sebelumnya tetap berada pada living matrix fitur terkait. Gate R4 menggunakan cakupan ID di atas, bukan ID historis di luar scope.
 
----
+## Bukti Runner Verbatim
 
-## Traceability proyek lain (sub-matrix)
+```
+SUITE_TOTAL=193
+PASS=193
+FAIL=0
+ERROR=0
+SKIP=0
+EXIT=0
+--- FAILURE DETAILS (max 400 char/line) ---
+(none)
+```
 
-| Proyek / Task | Dokumen matriks | PRD acuan | Status |
-|---------------|-----------------|-----------|--------|
-| `proj-ea77bbf4` — CI fix Char literal `.repeat()` (run 53135950414 / job 164542736795) | `docs/qa/TRACEABILITY_MATRIX_CI_CHAR_REPEAT_FIX.md` | `docs/PRD_CI_UNIT_TEST_CHAR_REPEAT_FIX.md` v1.2.0 | AC-01..AC-05 PASS (lokal) dengan bukti test/dokumen; EC-01..EC-05 tertutup; EC-06 = `CI_CONFIRM_PENDING` (konfirmasi run CI baru menunggu push orkestrator) |
-| `proj-5a5e2827` — CI guard wrapper-validation | `docs/qa/TRACEABILITY_MATRIX_WRAPPER_GUARD.md` | `docs/PRD_CI_WRAPPER_VALIDATION_FIX.md` | lihat dokumen matriks terkait |
+Sumber: `python3 tests/suite_report.py`, exit=0. Cross-check: `python3 -m unittest discover -s tests -v` = Ran 193 tests / OK / exit=0; `python3 tests/run_stdlib_suite.py` = 193/193 PASS / EXIT=0.
+
+## Pemetaan Scope Aktif
+
+| ID | Bukti konkret | Status |
+|---|---|---|
+| AC-R4-01 | suite_report + unittest discover + stdlib-fallback; 193/193 PASS, EXIT=0 pada seluruh mode | PASS |
+| AC-R4-02 | CertPinFailClosedGuardTest real-workflow, fixture negatif fail-open, fixture positif fail-closed, dan deklarasi env cert pin | PASS |
+| AC-R4-03 | MetadataCrossAssertionGuardTest untuk perbandingan APK vs needs.contracts.outputs.* dan fixture negatif | PASS |
+| AC-R4-04 | Scope diff terdokumentasi pada QA report §1; tests/ hanya harness, assertion guard R2/R3 tidak dilonggarkan | PASS |
+| AC-R4-05 | Guard R2 duplicate key/needs/env parity dan flag parity serta seluruh guard R3 PASS dalam full suite | PASS |
+| AC-R4-06 | Tuple check_ci_status hanya untuk build.yml run #14/id 53159915088; release.yml dinyatakan CI_CONFIRM_PENDING, bukan diklaim hijau | PASS pelaporan; remote PENDING |
+| EC-R4-01 | Guard cert kosong fail-closed dan ketergantungan publish pada verify; catatan posisi gate dipertahankan pada QA report | VERIFIED statis |
+| EC-R4-02 | Fixture mismatch cert menuju exit 1; publish tidak independen dari verify | VERIFIED statis |
+| EC-R4-03 | Cross-assertion metadata APK vs contracts outputs dan negative fixture | VERIFIED statis |
+| EC-R4-04 | verify-tag dan --verify-tag tercakup oleh release contract suite; full suite PASS | PASS lokal |
+| EC-R4-05 | Negative fixture duplicate YAML key/needs dan env parity R2; full suite PASS | PASS |
+| EC-R4-06 | stdlib-fallback dengan yaml diblokir: SUITE_TOTAL=193 PASS=193 FAIL=0 ERROR=0 EXIT=0 | PASS |
+
+## Gate
+
+Seluruh ID dalam cakupan memiliki bukti; tidak ada BLOCKED_UNDEFINED_ID dan tidak ada IMPL_DEFECT terbuka dari suite final. Approval adalah APPROVED_LOCAL. Publish tetap MANUAL_HANDOFF_REQUIRED dan release.yml tetap CI_CONFIRM_PENDING sampai orkestrator/human menyediakan tuple workflow+trigger+run id+job verdict yang hijau.
