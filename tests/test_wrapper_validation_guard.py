@@ -95,6 +95,17 @@ def assert_wrapper_validation_guarded(workflow_doc):
         "guard wrapper-validation harus berbentuk != '' (fail-closed pada file tidak ada), ditemukan: %r"
         % (cond,)
     )
+    # EC-07: short-circuit status function membatalkan guard (step tetap jalan saat jar absen).
+    for shortcircuit in ("always(", "cancelled(", "success(", "failure("):
+        assert shortcircuit not in cond_norm, (
+            "guard wrapper-validation tidak boleh memakai %s (membatalkan guard hashFiles), ditemukan: %r"
+            % (shortcircuit, cond)
+        )
+    # EC-08: continue-on-error membuat kegagalan wrapper-validation tidak memblokir rilis.
+    assert step.get("continue-on-error") in (None, False), (
+        "step wrapper-validation di job %s (index %d) tidak boleh memakai continue-on-error"
+        % (job_id, idx)
+    )
     return step
 
 
