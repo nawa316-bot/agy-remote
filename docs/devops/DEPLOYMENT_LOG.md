@@ -123,6 +123,28 @@ Production release (`publish` job) **MUST NOT** be approved until QA/operator re
 |---|---|---|---|---|---|
 | `v1.0.0` | `1.0.0` | `1` | _PENDING (CI `assemble-release`)_ | _PENDING (`apksigner`)_ | _PENDING (Human Approval Gate #2)_ |
 
+### 3.1 Merge-Safety Resolution — PR `feat(proj-1add1ead): agy remote` (proj-2f6ce721)
+
+**Verifikasi DevOps (EXECUTED, semua exit=0 kecuali push yang diblokir sandbox):**
+
+| Pemeriksaan | Perintah | Hasil |
+|---|---|---|
+| Basis riwayat (ancestor main) | `git merge-base main HEAD` | `0187213d6977243bfac504d0d5b22d14f20fe9c2` = tip `main` (exit=0) |
+| Fast-forward safety | `git merge-base --is-ancestor origin/feat/agy-remote-1add1ead HEAD` | exit=0 (`origin` 8610c35 ancestor dari HEAD) |
+| Full unittest | `python3 -m unittest discover -s tests` | `Ran 110 tests in 1.329s` — **OK**, exit=0 |
+| Prepublish scan | `python3 security/prepublish_scan.py` | exit=0, `SECRET/HYGIENE FINDINGS: none`, `tracked_sandbox_logs=0`, `history_sandbox_logs_entries=0`, `suppressed_fixture_matches=1` (fixture sah `BookmarkUrlValidatorTest.kt:59`) |
+| Push branch | `git push origin feat/agy-remote-1add1ead` | **exit=126** `SANDBOX_DENIED: Git subcommand 'push' is blocked in sandbox.` -> **MANUAL_HANDOFF_REQUIRED** |
+
+**Keputusan:** jalur rebase/force-push TIDAK dipakai; riwayat branch sudah linear di atas tip `main` sehingga cukup push fast-forward (`tanpa --force`). Status push = MANUAL_HANDOFF_REQUIRED; perintah handoff siap-salin ada di `docs/devops/HANDOFF_MERGE_SAFETY_2f6ce721.md` §3. Tidak ada deploy ke produksi pada langkah ini (Human Approval Gate #2 tidak terpicu).
+
+
+
+- **EXECUTED (exit=0):** rewrite riwayat branch selesai; `git merge-base main HEAD` = tip `main` (`0187213...`), riwayat linear, tidak ada unrelated histories. `git merge-base --is-ancestor origin/feat/agy-remote-1add1ead HEAD` exit=0 sehingga push bersifat fast-forward (tanpa `--force`).
+- **EXECUTED (exit=0):** `python3 -m unittest discover -s tests` -> **110 tests OK** (0.974s).
+- **EXECUTED (exit=0):** `python3 security/prepublish_scan.py` -> `SECRET/HYGIENE FINDINGS: none`, `tracked_sandbox_logs=0`, `history_sandbox_logs_entries=0`, `suppressed_fixture_matches=1` (fixture sah di `BookmarkUrlValidatorTest.kt:59`).
+- **AUTOMATED_BY_GITFLOW:** commit & push final branch serta update PR ditangani `orchestrator/gitflow.py`; artefak baru `docs/review/ARCHITECT_REVIEW_MERGE_SAFETY_2f6ce721_R3.md` masih untracked dan akan di-commit oleh GitFlow.
+- **MANUAL_HANDOFF_REQUIRED (jika sandbox menolak `git push`):** jalankan `git push origin feat/agy-remote-1add1ead` (fast-forward, tanpa `--force`), lalu QA verifikasi `python3 -m unittest discover -s tests` exit 0 sebelum squash-merge PR. Detail: `docs/devops/HANDOFF_MERGE_SAFETY_2f6ce721.md`.
+
 ---
 
 ## 4. Verification Addendum (proj-80a20403 — Final DevOps Pass)

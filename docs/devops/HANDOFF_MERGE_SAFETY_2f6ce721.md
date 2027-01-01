@@ -1,0 +1,1 @@
+Sudah diperbarui pada step 5-6: §3 mencatat push sebagai MANUAL_HANDOFF_REQUIRED dengan bukti exit=126 SANDBOX_DENIED + perintah `git push origin feat/agy-remote-1add1ead` (tanpa --force) + verifikasi ulang; §2 merujuk file untracked `docs/review/ARCHITECT_REVIEW_MERGE_SAFETY_2f6ce721_R4.md` yang akan di-commit GitFlow.

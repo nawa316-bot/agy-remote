@@ -29,6 +29,19 @@ gh auth status
 # Opsi A — buat repo sekaligus set remote origin
 gh repo create <owner>/agy-remote --public --source=. --remote=origin --description "AGY Remote — Android WebView client"
 
+# WAJIB sebelum push ke repo PUBLIC (SEC-PUB-01 — history hygiene):
+# 1) Tulis-ulang riwayat menjadi 1 commit bersih (orphan) tanpa `.sandbox-logs/`:
+git checkout --orphan clean-main
+git add -A
+git -c user.name="nawa316-bot" -c user.email="nawa316-bot@users.noreply.github.com" commit -m "chore: publish agy-remote public baseline"
+git branch -M clean-main main
+# 2) Aktifkan secret scanning + push protection (WAJIB untuk repo public):
+gh api --method PATCH repos/<owner>/agy-remote -f 'security_and_analysis[secret_scanning][status]=enabled' -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
+# 3) Gate sebelum push (keduanya harus bersih):
+git log --all --name-only --pretty=format: -- .sandbox-logs
+python3 security/prepublish_scan.py
+# Catatan workflow: hanya boleh memakai ${{ secrets.* }} (tanpa literal) dan permissions least-privilege (top-level contents: read, eskalasi contents: write hanya pada job release).
+
 # Opsi B — repo sudah ada, set remote manual (idempoten, EC-PUB-01/EC-PUB-02)
 git remote -v                                                 # cek origin yang ada lebih dulu
 git remote add origin git@github.com:<owner>/agy-remote.git   # bila origin sudah ada: git remote set-url origin <url>
