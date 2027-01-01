@@ -1,0 +1,1 @@
+Lihat file yang sudah ditulis di commit 451b7a9: ringkasan fix guard wrapper-validation, daftar file yang diubah, dan output verifikasi lokal (unittest exit 0, YAML valid).
